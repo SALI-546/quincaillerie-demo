@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Votre quincaillerie</title>
+    <meta name="description" content="Démonstration : un site et une caisse pour une quincaillerie." />
+    <!-- une démonstration n'a rien à faire dans Google -->
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#14242b" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icone-192.png" />
+    <link rel="apple-touch-icon" href="icone-192.png" />
+    <link rel="preload" href="polices/BarlowCondensed-700.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css?v=1" />
+  </head>
+  <body>
+    <header class="haut">
+      <div class="haut-dedans">
+        <a class="maison" href="#boutique" id="maison"></a>
+        <nav class="bascule" aria-label="Le site ou la caisse">
+          <a href="#site" data-pour="site">Le site</a>
+          <a href="#vendre" data-pour="caisse">La caisse</a>
+        </nav>
+      </div>
+      <nav class="onglets" id="onglets" aria-label="La caisse"></nav>
+    </header>
+    <main id="vue" tabindex="-1"></main>
+    <div id="barre-ticket"></div>
+    <dialog id="feuille" aria-labelledby="feuille-titre"></dialog>
+    <p id="annonce" role="status" aria-live="polite"></p>
+    <noscript>Cette démonstration a besoin de JavaScript.</noscript>
+    <script src="donnees.js?v=1"></script>
+    <script src="app.js?v=1"></script>
+  </body>
+</html>
