@@ -1,8 +1,21 @@
 // Le réseau d'abord, la copie gardée ensuite : la démo s'ouvre même sans connexion dans la boutique.
-const GARDE = 'demo-quincaillerie-v2'
-const FICHIERS = ['./', 'index.html', 'style.css?v=2', 'donnees.js?v=2', 'app.js?v=2', 'manifest.webmanifest', 'icone-192.png', 'icone-512.png',
-  'polices/Barlow-500.woff2', 'polices/Barlow-600.woff2', 'polices/Barlow-700.woff2', 'polices/BarlowCondensed-600.woff2', 'polices/BarlowCondensed-700.woff2']
-self.addEventListener('install', (e) => e.waitUntil(caches.open(GARDE).then((c) => c.addAll(FICHIERS)).then(() => self.skipWaiting())))
+importScripts('commun/produits.js?v=3')
+const GARDE = 'demo-quincaillerie-v3'
+const FICHIERS = [
+  './', 'site/', 'logiciel/', 'credits.html', 'manifest.webmanifest', 'icone-192.png', 'icone-512.png',
+  'commun/base.css?v=3', 'commun/produits.js?v=3', 'commun/identite.js?v=3', 'site/site.css?v=3', 'site/site.js?v=3',
+  'logiciel/logiciel.css?v=3', 'logiciel/exemple.js?v=3', 'logiciel/feuilles.js?v=3', 'logiciel/logiciel.js?v=3',
+  'outils/jspdf.umd.min.js', 'outils/jspdf.plugin.autotable.min.js',
+  'polices/Barlow-500.woff2', 'polices/Barlow-600.woff2', 'polices/Barlow-700.woff2', 'polices/BarlowCondensed-600.woff2', 'polices/BarlowCondensed-700.woff2',
+]
+const PHOTOS = ['fond', ...PRODUITS.map((p) => p.id)].map((id) => `photos/${id}.jpg`)
+self.addEventListener('install', (e) =>
+  e.waitUntil(
+    caches.open(GARDE)
+      .then((c) => c.addAll(FICHIERS).then(() => Promise.allSettled(PHOTOS.map((p) => c.add(p)))))
+      .then(() => self.skipWaiting()),
+  ),
+)
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((noms) => Promise.all(noms.filter((nom) => nom !== GARDE).map((nom) => caches.delete(nom)))).then(() => self.clients.claim())))
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return

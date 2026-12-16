@@ -1,9 +1,15 @@
 # Démo quincaillerie
 
-Un exemple de site et de caisse pour une quincaillerie de Parakou : on tape le nom de la boutique, et l'enseigne, le logo, le site et les reçus se mettent à son nom.
+Un exemple pour une quincaillerie de Parakou : on tape le nom de la boutique, et l'enseigne, le logo, le site, le logiciel et les feuilles PDF se mettent à son nom. Aucun prix n'est affiché.
 
-- `donnees.js` : rayons, produits et prix d'exemple
-- `app.js` : l'enseigne, le site, la caisse, le stock, les devis, les crédits
-- Tout reste dans le navigateur : aucun serveur, aucune donnée envoyée
+- `index.html` : préparer la démo (nom, logo, couleur, rayons)
+- `site/` : le site pour les clients, avec une liste à envoyer par WhatsApp
+- `logiciel/` : le logiciel de la boutique (bons, caisse, stock, crédits, équipe, feuilles PDF)
+- `commun/` : l'identité de la boutique, les produits et le style partagé
+- `credits.html` : auteurs et licences des photos
+
+Tout reste dans le navigateur : aucun serveur, aucune donnée envoyée. Les personnes, les ventes et les montants sont inventés.
 
 Préparer un lien au nom d'une boutique : `?nom=Quincaillerie+La+Solidarité&quartier=Banikanni&tel=01…&logo=0&couleur=0`
+
+Outils : jsPDF et jspdf-autotable (licence MIT), polices Barlow (licence OFL).
