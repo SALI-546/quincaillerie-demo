@@ -11,7 +11,7 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="icone-192.png" />
     <link rel="apple-touch-icon" href="icone-192.png" />
-    <link rel="stylesheet" href="commun/base.css?v=3" />
+    <link rel="stylesheet" href="commun/base.css?v=4" />
     <style>
       main { max-width: 70rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
       .nom-geant { width: 100%; min-height: 4rem; margin: 0.875rem 0 1rem; padding: 0.25rem 0.875rem; border: 3px solid var(--encre); border-radius: var(--rayon); background: var(--surface); font: 700 1.625rem/1.1 var(--titre); }
@@ -27,6 +27,8 @@
       .porte img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
       .porte::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(20 36 43 / 0.25), rgb(20 36 43 / 0.92)); }
       .porte b { font: 700 2rem/1 var(--titre); display: flex; align-items: center; gap: 0.625rem; }
+      .porte.basse { min-height: 0; background: var(--encre); }
+      .porte.basse::before { display: none; }
       .porte span { font-weight: 600; margin-top: 0.375rem; }
       .vend { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; }
       .vend button { display: flex; align-items: center; gap: 0.625rem; min-height: 4rem; padding: 0.375rem 0.625rem 0.375rem 0.375rem; border: 2px solid var(--trait); border-radius: var(--rayon); background: var(--surface); text-align: left; font-weight: 600; line-height: 1.15; color: var(--encre-2); }
@@ -42,6 +44,7 @@
         .deux { grid-template-columns: 1fr 1fr; }
         .porte { min-height: 15rem; }
         .portes { grid-template-columns: 1fr 1fr; }
+        .porte.basse { grid-column: 1 / -1; min-height: 0; }
       }
     </style>
   </head>
@@ -49,8 +52,8 @@
     <main id="vue"></main>
     <dialog id="feuille" aria-labelledby="feuille-titre"></dialog>
     <p id="annonce" role="status" aria-live="polite"></p>
-    <script src="commun/produits.js?v=3"></script>
-    <script src="commun/identite.js?v=3"></script>
+    <script src="commun/produits.js?v=4"></script>
+    <script src="commun/identite.js?v=4"></script>
     <script>
       const b = boutique
       $('#vue').innerHTML = `<div class="tout"><div>
@@ -61,6 +64,7 @@
           <div class="couleurs" role="group" aria-label="Couleur">${COULEURS.map(([nom, fond], i) => `<button data-a="couleur" data-id="${i}" style="--c:${fond}" aria-label="${nom}" aria-pressed="${b.couleur === i}"></button>`).join('')}</div></section>
         </div><div>
         <section class="bloc portes">
+          <a class="porte basse" href="presentation/"><b>La présentation ${icone('fleche')}</b><span>Ce que ça change pour votre boutique, en 8 pages</span></a>
           <a class="porte" href="site/">${photo('fond')}<b>Votre site ${icone('fleche')}</b><span>Ce que voient vos clients</span></a>
           <a class="porte" href="logiciel/">${photo('metre')}<b>Votre logiciel ${icone('fleche')}</b><span>Ce que vous et votre équipe utilisez</span></a></section>
         <section class="bloc"><h2>Que vendez-vous ?</h2><div class="vend">${RAYONS.map((r) => `<button data-a="eteindre" data-id="${r.id}" aria-pressed="${!b.eteints.includes(r.id)}">${photo(r.photo)}<span>${r.nom}</span></button>`).join('')}</div></section>
@@ -101,7 +105,7 @@
         },
         envoyer: () => whatsapp(`${nomAffiche()}, voici votre exemple.\n\nVotre site : ${lienVers('site/')}\n\nVotre logiciel : ${lienVers('logiciel/')}`),
         effacer: () => ouvrir('Tout remettre à zéro ?', '<p>Le nom, le logo et les essais du logiciel s’effacent.</p><div class="rang"><button class="b" data-a="fermer">Non</button><button class="b rouge" data-a="effacer-oui">Oui, effacer</button></div>'),
-        'effacer-oui'() { ['demo-boutique-v3', 'demo-logiciel-v3', 'demo-demandes-v3', 'demo-panier-v3'].forEach((cle) => localStorage.removeItem(cle)); location.reload() },
+        'effacer-oui'() { ['demo-boutique-v3', 'demo-logiciel-v3', 'demo-logiciel-v4', 'demo-demandes-v3', 'demo-panier-v3'].forEach((cle) => localStorage.removeItem(cle)); location.reload() },
       })
       document.addEventListener('input', (e) => { const c = e.target.dataset.champ; if (c) { b[c] = e.target.value; garderBoutique(); dessiner() } })
       dessiner()
