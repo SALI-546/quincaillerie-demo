@@ -72,6 +72,7 @@ main { max-width: 70rem; margin: 0 auto; padding: 1.25rem 1rem 2rem; outline: no
 .b.or { background: var(--ruban); color: #14242b; }
 .b.large { width: 100%; }
 .b.rouge { border-color: var(--rouge); color: var(--rouge); }
+.oui-non[aria-pressed='true'] { background: var(--encre); color: #fff; }
 .b:active { transform: translateY(1px); }
 .rang { display: flex; flex-wrap: wrap; gap: 0.625rem; }
 .rang > .b { flex: 1 1 8.5rem; }

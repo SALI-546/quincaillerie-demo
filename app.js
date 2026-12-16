@@ -38,7 +38,7 @@ const TRACES = {
 const icone = (nom) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${TRACES[nom]}"/></svg>`
 
 /* ---------- l'état, gardé dans le téléphone ---------- */
-const CLE = 'demo-quincaillerie-v1'
+const CLE = 'demo-quincaillerie-v2'
 const COULEURS = [
   ['Jaune', '#ffc800', '#14242b'],
   ['Orange', '#f26b1d', '#14242b'],
@@ -63,7 +63,7 @@ function journeeDExemple() {
     ticket: [],
   }
 }
-const boutiqueVide = () => ({ nom: '', quartier: '', tel: '', logo: 0, couleur: 0, eteints: RAYONS.filter((r) => r.eteint).map((r) => r.id) })
+const boutiqueVide = () => ({ nom: '', quartier: '', tel: '', heures: '', livre: false, logo: 0, couleur: 0, eteints: RAYONS.filter((r) => r.eteint).map((r) => r.id) })
 
 const produit = (id) => PRODUITS.find((p) => p.id === id)
 const prixLigne = (l) => produit(l.id).unites[l.u].prix * l.q
@@ -90,6 +90,8 @@ function charger() {
       nom: lien.get('nom').slice(0, 60),
       quartier: (lien.get('quartier') ?? '').slice(0, 40),
       tel: (lien.get('tel') ?? '').replace(/\D/g, '').slice(0, 15),
+      heures: (lien.get('heures') ?? '').slice(0, 60),
+      livre: lien.get('livre') === '1',
       logo: Math.min(2, Math.max(0, Number(lien.get('logo')) || 0)),
       couleur: Math.min(COULEURS.length - 1, Math.max(0, Number(lien.get('couleur')) || 0)),
       eteints,
@@ -246,7 +248,9 @@ const ECRANS = {
       </section>
       <section class="bloc"><h2>Où vous trouver</h2><div class="deux">
         <label class="champ"><span>Quartier</span><input data-champ="quartier" autocomplete="off" maxlength="40" placeholder="Ex. : Banikanni" value="${esc(b.quartier)}"></label>
-        <label class="champ"><span>Numéro WhatsApp</span><input data-champ="tel" type="tel" autocomplete="off" maxlength="20" placeholder="01 …" value="${esc(b.tel)}"></label></div>
+        <label class="champ"><span>Numéro WhatsApp</span><input data-champ="tel" type="tel" autocomplete="off" maxlength="20" placeholder="01 …" value="${esc(b.tel)}"></label>
+        <label class="champ"><span>Heures d’ouverture</span><input data-champ="heures" autocomplete="off" maxlength="60" placeholder="Ex. : lundi à samedi, 8 h à 19 h" value="${esc(b.heures)}"></label>
+        <div class="champ"><span id="titre-livre">Vous livrez à Parakou ?</span><div class="rang" role="group" aria-labelledby="titre-livre"><button class="b oui-non" data-a="livre" data-id="1" aria-pressed="${b.livre}">Oui</button><button class="b oui-non" data-a="livre" data-id="" aria-pressed="${!b.livre}">Non</button></div></div></div>
       </section>
       <section class="bloc rang"><a class="b or" href="#site">Voir mon site</a><a class="b plein" href="#vendre">Voir ma caisse</a></section>
       <section class="bloc"><h2>À garder</h2><div class="rang">
@@ -259,13 +263,13 @@ const ECRANS = {
   site() {
     const nom = nomAffiche()
     return `<section class="vitrine"><div class="signe">${logo(undefined, etat.boutique.logo === 0)}<h1 style="--t:${tailleNom(nom, 2.75, 1.5)}">${esc(lier(nom))}</h1></div>
-      <p class="phrase">${motsRayons()}. Commandez d’ici, passez chercher à ${esc(lieu())}.</p>
+      <p class="phrase">${motsRayons()}. Commandez d’ici, ${etat.boutique.livre ? 'nous livrons à Parakou' : `passez chercher à ${esc(lieu())}`}.</p>
       ${champRecherche('Que cherchez-vous ?')}</section>
       <section class="bloc"><h2>Nos rayons</h2><div class="rayons">${rayonsOuverts()
         .map((r) => `<button data-a="rayon-site" data-id="${r.id}" aria-pressed="${local.rayon === r.id}">${icone(r.icone)}${r.nom}</button>`)
         .join('')}</div></section>
       <section class="bloc" id="produits"><h2 id="titre-produits"></h2><div class="produits" id="liste"></div></section>
-      <section class="bloc venir"><h2>Venez nous voir</h2><p>${esc(nom)}<br>${esc(lieu())}</p>
+      <section class="bloc venir"><h2>Venez nous voir</h2><p>${esc(nom)}<br>${esc(lieu())}${etat.boutique.heures.trim() ? `<br>${esc(etat.boutique.heures.trim())}` : ''}${etat.boutique.livre ? '<br>Livraison à Parakou' : ''}</p>
         <button class="b or large" data-a="question">Poser une question sur WhatsApp</button></section>
       <p class="exemple-note">Exemple de site. Les produits, les photos et les prix seront les vôtres.</p>`
   },
@@ -565,7 +569,7 @@ function montrerRecu(vente, avant) {
 /* ---------- les gestes ---------- */
 function lienDemo() {
   const b = etat.boutique
-  const parametres = new URLSearchParams({ nom: b.nom.trim() || 'Votre quincaillerie', quartier: b.quartier, tel: b.tel, logo: b.logo, couleur: b.couleur, sans: b.eteints.join('.') })
+  const parametres = new URLSearchParams({ nom: b.nom.trim() || 'Votre quincaillerie', quartier: b.quartier, tel: b.tel, heures: b.heures, livre: b.livre ? '1' : '', logo: b.logo, couleur: b.couleur, sans: b.eteints.join('.') })
   return `${location.origin}${location.pathname}?${parametres}`
 }
 const texteDevis = (d) => `*${nomAffiche()}* — ${lieu()}\nDevis pour ${d.client}, ${jourCourt(d.t)}\n\n${d.lignes.map(ligneTexte).join('\n')}\n\n*Total : ${argent(sommeDe(d.lignes))}*`
@@ -574,6 +578,7 @@ const GESTES = {
   fermer: () => feuille.close(),
   logo: (d) => { etat.boutique.logo = Number(d.id); garder(); habiller(); dessinerEnseigne(); $(`#logos [data-id="${d.id}"]`).focus() },
   couleur: (d) => { etat.boutique.couleur = Number(d.id); garder(); habiller(); dessinerEnseigne(); document.querySelectorAll('.couleurs button').forEach((b, i) => b.setAttribute('aria-pressed', i === Number(d.id))) },
+  livre(d) { etat.boutique.livre = d.id === '1'; garder(); document.querySelectorAll('[data-a="livre"]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === d.id)) },
   eteindre(d, bouton) {
     const { eteints } = etat.boutique
     const ouvert = !eteints.includes(d.id)
@@ -625,7 +630,7 @@ const GESTES = {
   },
   commander() {
     const lignes = Object.entries(local.panier).map(([id, q]) => ({ id, u: uniteSite(produit(id)), q }))
-    whatsapp(`Bonjour ${nomAffiche()}, je voudrais commander :\n\n${lignes.map(ligneTexte).join('\n')}\n\nTotal : ${argent(sommeDe(lignes))}\nC’est disponible ?`, etat.boutique.tel)
+    whatsapp(`Bonjour ${nomAffiche()}, je voudrais commander :\n\n${lignes.map(ligneTexte).join('\n')}\n\nTotal : ${argent(sommeDe(lignes))}\n${etat.boutique.livre ? 'À livrer à : ' : 'C’est disponible ?'}`, etat.boutique.tel)
   },
   question: () => whatsapp(`Bonjour ${nomAffiche()}, avez-vous ${local.recherche || '…'} ?`, etat.boutique.tel),
 
