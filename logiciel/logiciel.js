@@ -94,11 +94,11 @@ function recevoirDemandes() {
 function evenements(jour) {
   const liste = etat.bons.flatMap((b) => [
     { t: b.fait[1], qui: b.fait[0], ic: 'bon', texte: b.fait[0] === 'site' ? `Liste reçue de ${b.client}, bon ${b.n}` : `A écrit le bon ${b.n} pour ${b.client}` },
-    b.paye && { t: b.paye[1], qui: b.paye[0], ic: b.mode === 'credit' ? 'cahier' : 'argent', texte: b.mode === 'credit' ? `A accordé ${argent(b.montant)} de crédit à ${b.client}, bon ${b.n}` : `A encaissé ${argent(b.montant)} en ${b.mode === 'momo' ? 'MoMo' : 'espèces'}, bon ${b.n}` },
-    b.sorti && { t: b.sorti[1], qui: b.sorti[0], ic: 'sortie', texte: `A sorti la marchandise du bon ${b.n}` },
+    b.paye && { t: b.paye[1], qui: b.paye[0], ic: b.mode === 'credit' ? 'cahier' : 'argent', texte: b.mode === 'credit' ? `A vendu à crédit à ${b.client} : ${argent(b.montant)}, bon ${b.n}` : `A reçu ${argent(b.montant)} en ${b.mode === 'momo' ? 'MoMo' : 'espèces'}, bon ${b.n}` },
+    b.sorti && { t: b.sorti[1], qui: b.sorti[0], ic: 'sortie', texte: `A donné la marchandise du bon ${b.n}` },
   ])
   liste.push(
-    ...etat.versements.flatMap((v) => [{ t: v.t, qui: v.de, ic: 'argent', texte: `A remis ${argent(v.montant)} ${VERS[v.vers].toLowerCase()}` }, v.recu && v.recu !== v.t && { t: v.recu, qui: 'patron', ic: 'coche', texte: `A confirmé ${argent(v.montant)} de ${nomDe(v.de)}` }]),
+    ...etat.versements.flatMap((v) => [{ t: v.t, qui: v.de, ic: 'argent', texte: `A remis ${argent(v.montant)} ${VERS[v.vers].toLowerCase()}` }, v.recu && v.recu !== v.t && { t: v.recu, qui: 'patron', ic: 'coche', texte: `A bien reçu ${argent(v.montant)} de ${nomDe(v.de)}` }]),
     ...etat.entrees.filter((e) => !e.commande).map((e) => ({ t: e.t, qui: e.qui, ic: 'plus', texte: `A ajouté au stock : ${produit(e.id).nom}, ${quantiteEnClair(e)}` })),
     ...etat.commandes.flatMap((c) => [{ t: c.t, qui: c.qui, texte: `A envoyé la commande ${c.n} à ${fournisseur(c.f).nom}` }, c.recu && { t: c.recu.t, qui: c.recu.qui, texte: `A reçu la commande ${c.n}${manques(c).length ? `, il manque ${manques(c).map((l) => `${produit(l.id).nom} : ${quantiteEnClair(l)}`).join(', ')}` : ', rien ne manque'}` }]),
     ...etat.regles.map((r) => ({ t: r.t, qui: r.par, ic: 'argent', texte: `${r.nom} a payé ${argent(r.montant)} sur son crédit` })),
@@ -112,18 +112,18 @@ const noter = (ic, texte) => etat.divers.push({ t: Date.now(), qui: etat.moi, ic
 const avatar = (id) => `<span class="avatar role-${personne(id)?.role ?? 'site'}" aria-hidden="true">${id === 'site' ? 'S' : esc(nomDe(id).replace(/^Le /, '')[0].toUpperCase())}</span>`
 const station = (titre, fait, attente) =>
   `<li class="${fait ? 'fait' : ''}"><i>${fait ? icone('coche') : ''}</i><b>${titre}</b><span>${fait ? `${esc(nomDe(fait[0]))}<br>${heure(fait[1])}` : attente}</span></li>`
-const trajet = (b) => `<ol class="trajet">${station(b.fait[0] === 'site' ? 'Demandé' : 'Écrit', b.fait, '')}${station(b.mode === 'credit' ? 'À crédit' : 'Payé', b.paye, 'à la caisse')}${station('Sorti', b.sorti, 'au magasin')}</ol>`
+const trajet = (b) => `<ol class="trajet">${station(b.fait[0] === 'site' ? 'Demandé' : 'Écrit', b.fait, '')}${station(b.mode === 'credit' ? 'À crédit' : 'Payé', b.paye, 'à la caisse')}${station('Donné', b.sorti, 'au magasin')}</ol>`
 function carteBon(b) {
   const e = etape(b)
   const action =
-    e === 'payer' && peut('encaisser') ? `<button class="b or large" data-a="encaisser" data-id="${b.n}">Encaisser</button>`
-    : e === 'sortir' && peut('sortir') ? `<button class="b or large" data-a="sortir" data-id="${b.n}">Sortir la marchandise</button>` : ''
+    e === 'payer' && peut('encaisser') ? `<button class="b or large" data-a="encaisser" data-id="${b.n}">Le client paie</button>`
+    : e === 'sortir' && peut('sortir') ? `<button class="b or large" data-a="sortir" data-id="${b.n}">Donner la marchandise</button>` : ''
   return `<article class="bon"><header><h3>${esc(b.client)}</h3><span class="doux petit">Bon ${b.n}</span></header>
     ${b.ou ? `<p class="petit livrer">${icone('camion')}À livrer : ${esc(b.ou)}</p>` : ''}
     <ul class="marchandise">${b.lignes.map((l) => `<li>${photo(l.id)}<span><b>${produit(l.id).nom}</b><small>${quantiteEnClair(l)}</small></span></li>`).join('')}</ul>
     ${b.paye && peut('encaisser', 'argent') ? `<p class="somme-bon"><span>${MODES[b.mode]}</span><b class="chiffre">${argent(b.montant)}</b></p>` : ''}${trajet(b)}${action}</article>`
 }
-const COLONNES = [['payer', 'À payer'], ['sortir', 'À sortir'], ['fini', 'Finis']]
+const COLONNES = [['payer', 'À payer'], ['sortir', 'À donner'], ['fini', 'Finis']]
 const tete = (titre, actions = '') => `<div class="tete-page"><h1>${titre}</h1>${actions}</div>`
 const boutonNouveau = () => (peut('bon') ? `<a class="b or" href="#nouveau">${icone('plus')}Faire un bon</a>` : '')
 
@@ -148,7 +148,7 @@ const ECRANS = {
       const aFaire = [...(peut('encaisser') ? bons.filter((b) => etape(b) === 'payer') : []), ...(peut('sortir') ? bons.filter((b) => etape(b) === 'sortir') : [])]
       const miens = peut('bon') && !peut('encaisser', 'sortir')
       return `${tete(`Bonjour ${esc(moi().nom)}`, boutonNouveau())}
-        ${!peut('bon', 'encaisser', 'sortir') ? `<div class="vide"><p>${moi().role === 'vendeur' ? 'Les bons sont écrits par la secrétaire. Envoyez-lui le client avec ce qu’il veut.' : 'Vous n’avez rien à faire ici pour l’instant. Le patron règle vos droits.'}</p></div>` : `<div class="suite">${suite}</div>
+        ${!peut('bon', 'encaisser', 'sortir') ? `<div class="vide"><p>${moi().role === 'vendeur' ? 'Les bons sont écrits par la secrétaire. Envoyez-lui le client avec ce qu’il veut.' : 'Vous n’avez rien à faire ici pour l’instant. Le patron choisit ce que vous pouvez faire.'}</p></div>` : `<div class="suite">${suite}</div>
         <section class="bloc"><h2>${miens ? 'Mes bons' : 'À faire maintenant'}</h2>${(miens ? bons : aFaire).length ? `<div class="cartes">${(miens ? bons : aFaire).map(carteBon).join('')}</div>` : '<div class="vide"><p>Rien en attente. Tout est à jour.</p></div>'}</section>`}${commande}`
     }
     const c = caisseDu()
@@ -156,13 +156,13 @@ const ECRANS = {
     const aConfirmer = etat.versements.filter((v) => !v.recu)
     const passe = evenements(Date.now()).slice(0, 7)
     return `${tete('Aujourd’hui', boutonNouveau())}
-      ${trop > 0 ? `<div class="trop">${icone('alerte')}<div><b>Il y a trop d’argent dans la boutique</b><p>${argent(c.reste)} dans la caisse. Votre limite est de ${argent(etat.plafond)}.</p></div><button class="b" data-a="remettre">Remettre l’argent</button></div>` : ''}
+      ${trop > 0 ? `<div class="trop">${icone('alerte')}<div><b>Il y a trop d’argent dans la boutique</b><p>${argent(c.reste)} dans la caisse. Vous avez dit : pas plus de ${argent(etat.plafond)}.</p></div><button class="b" data-a="remettre">Remettre l’argent</button></div>` : ''}
       ${aConfirmer.map((v) => `<div class="confirmer">${avatar(v.de)}<p><b>${esc(nomDe(v.de))} dit avoir remis ${argent(v.montant)} ${VERS[v.vers].toLowerCase()}</b><br><span class="doux">${jourCourt(v.t)} à ${heure(v.t)}</span></p><button class="b or" data-a="recu" data-id="${v.id}">Oui, c’est reçu</button></div>`).join('')}
       <section class="bloc"><h2>Où est l’argent</h2><div class="argent">
         <a href="#argent" class="tuile grande ${trop > 0 ? 'rouge' : ''}">Dans la caisse<b class="chiffre">${argent(c.reste)}</b></a>
-        <a href="#argent" class="tuile">Remis aujourd’hui<b class="chiffre">${argent(c.remis)}</b></a>
+        <a href="#argent" class="tuile">Argent remis aujourd’hui<b class="chiffre">${argent(c.remis)}</b></a>
         <a href="#argent" class="tuile">Reçu par MoMo<b class="chiffre">${argent(c.momo)}</b></a>
-        <a href="#credits" class="tuile">Chez les clients, à crédit<b class="chiffre">${argent(doit())}</b></a></div></section>
+        <a href="#credits" class="tuile">Les clients vous doivent<b class="chiffre">${argent(doit())}</b></a></div></section>
       <section class="bloc"><h2>Les bons</h2><div class="suite">${suite}</div></section>
       <div class="moities"><section class="bloc"><h2>Ce qui vient de se passer</h2><ul class="fil">${passe.map(ligneFil).join('')}</ul><a class="lien" href="#journal">Voir toute la journée</a></section><div>${commande}${stockDuJour}</div></div>`
   },
@@ -173,7 +173,7 @@ const ECRANS = {
     const liste = (id) => bons.filter((b) => etape(b) === id)
     return `${tete('Les bons', boutonNouveau())}
       <div class="bascule" role="group" aria-label="Étape">${COLONNES.map(([id, nom]) => `<button data-a="colonne" data-id="${id}" aria-pressed="${local.colonne === id}">${nom} <b class="chiffre">${liste(id).length}</b></button>`).join('')}</div>
-      <div class="colonnes">${COLONNES.map(([id, nom]) => `<section class="${local.colonne === id ? 'montree' : ''}"><h2>${nom} <span class="chiffre">${liste(id).length}</span></h2>${liste(id).map(carteBon).join('') || `<div class="vide"><p>${{ payer: 'Aucun client à la caisse.', sortir: 'Aucune marchandise à sortir.', fini: 'Aucun bon fini aujourd’hui.' }[id]}</p></div>`}</section>`).join('')}</div>`
+      <div class="colonnes">${COLONNES.map(([id, nom]) => `<section class="${local.colonne === id ? 'montree' : ''}"><h2>${nom} <span class="chiffre">${liste(id).length}</span></h2>${liste(id).map(carteBon).join('') || `<div class="vide"><p>${{ payer: 'Aucun client à la caisse.', sortir: 'Aucune marchandise à donner.', fini: 'Aucun bon fini aujourd’hui.' }[id]}</p></div>`}</section>`).join('')}</div>`
   },
 
   nouveau() {
@@ -193,13 +193,13 @@ const ECRANS = {
     const lignes = aCommander()
     const groupes = etat.fournisseurs.map((f) => [f, lignes.filter((l) => fournisseurDe(produit(l.id)) === f)]).filter(([, l]) => l.length)
     const passees = etat.commandes.filter((c) => c.recu).sort((x, y) => y.recu.t - x.recu.t)
-    return `${tete('À commander', `<button class="b" data-a="autre-produit">${icone('plus')}Ajouter</button>`)}
-      <p class="doux">Le logiciel met ici ce qui est presque fini, avec la quantité pour remplir le magasin. Corrigez, puis envoyez.</p>
+    return `${tete('À commander', `<button class="b" data-a="autre-produit">${icone('plus')}Autre produit</button>`)}
+      <p class="doux">Ces produits sont presque finis. Le logiciel propose combien en acheter. Changez le nombre si vous voulez, puis envoyez au fournisseur.</p>
       <div class="commandes">${groupes.map(([f, l]) => `<article class="bon"><header><h3>${esc(f.nom)}</h3><button class="lien" data-a="fournisseur" data-id="${f.id}">${f.tel ? esc(f.tel) : 'Mettre son numéro'}</button></header>
         <ul class="a-commander">${l.map((x) => { const p = produit(x.id); return `<li>${photo(x.id)}<span><b>${p.nom}</b><small class="${estBas(p) ? 'manque' : ''}">Il reste ${enMots(p, etat.stock[x.id])}</small></span><span class="compteur"><button data-a="moins-un" data-id="${x.id}" aria-label="Moins de ${p.nom}">${icone('moins')}</button><span><b class="chiffre">${nombre(x.q)}</b>${x.q < 2 ? p.unites[x.u].nom : p.unites[x.u].pluriel}</span><button data-a="plus-un" data-id="${x.id}" aria-label="Plus de ${p.nom}">${icone('plus')}</button></span></li>` }).join('')}</ul>
         <div class="rang"><button class="b or" data-a="commander-whatsapp" data-id="${f.id}">Envoyer sur WhatsApp</button><button class="b" data-a="commander-pdf" data-id="${f.id}">Envoyer en PDF</button></div></article>`).join('')}</div>
-      ${groupes.length ? '' : '<div class="vide" style="margin-top:.875rem"><p>Rien à commander. Le magasin est bien garni.</p></div>'}${livraisons()}
-      ${passees.length ? `<section class="bloc"><h2>Commandes reçues</h2><ul class="fil">${passees.map((c) => `<li>${avatar(c.recu.qui)}<span><b>Commande ${c.n}, ${esc(fournisseur(c.f).nom)}</b><small>Reçue ${jourCourt(c.recu.t)} à ${heure(c.recu.t)} par ${esc(nomDe(c.recu.qui))}</small></span>${manques(c).length ? `<span class="manque">Il manque : ${manques(c).map((l) => `${produit(l.id).nom}, ${quantiteEnClair(l)}`).join('. ')}</span>` : `<span class="bien">${icone('coche')}Complète</span>`}</li>`).join('')}</ul></section>` : ''}`
+      ${groupes.length ? '' : '<div class="vide" style="margin-top:.875rem"><p>Rien à commander. Il reste assez de tout.</p></div>'}${livraisons()}
+      ${passees.length ? `<section class="bloc"><h2>Commandes arrivées</h2><ul class="fil">${passees.map((c) => `<li>${avatar(c.recu.qui)}<span><b>Commande ${c.n}, ${esc(fournisseur(c.f).nom)}</b><small>Arrivée ${jourCourt(c.recu.t)} à ${heure(c.recu.t)}, comptée par ${esc(nomDe(c.recu.qui))}</small></span>${manques(c).length ? `<span class="manque">Il manque : ${manques(c).map((l) => `${produit(l.id).nom}, ${quantiteEnClair(l)}`).join('. ')}</span>` : `<span class="bien">${icone('coche')}Rien ne manque</span>`}</li>`).join('')}</ul></section>` : ''}`
   },
 
   argent() {
@@ -207,8 +207,8 @@ const ECRANS = {
     const trop = c.reste - etat.plafond
     const liste = etat.versements.filter((v) => peut('argent') || v.de === etat.moi).sort((x, y) => y.t - x.t)
     return `${tete('La caisse', c.reste > 0 ? `<button class="b or" data-a="remettre">Remettre l’argent</button>` : '')}
-      <div class="argent"><div class="tuile grande ${trop > 0 ? 'rouge' : ''}">À trouver dans la caisse<b class="chiffre">${argent(c.reste)}</b><span class="petit">${argent(c.especes)} reçus, ${argent(c.remis)} remis</span></div><div class="tuile">MoMo reçu<b class="chiffre">${argent(c.momo)}</b></div>
-      ${peut('argent') ? `<label class="tuile limite" for="plafond">Votre limite dans la boutique<input id="plafond" inputmode="numeric" autocomplete="off" value="${nombre(etat.plafond)}"><span class="petit">Au-dessus, vous êtes prévenu.</span></label>` : ''}</div>
+      <div class="argent"><div class="tuile grande ${trop > 0 ? 'rouge' : ''}">Il doit y avoir dans la caisse<b class="chiffre">${argent(c.reste)}</b><span class="petit">${argent(c.especes)} reçus, ${argent(c.remis)} remis</span></div><div class="tuile">MoMo reçu<b class="chiffre">${argent(c.momo)}</b></div>
+      ${peut('argent') ? `<label class="tuile limite" for="plafond">Pas plus que ça dans la caisse<input id="plafond" inputmode="numeric" autocomplete="off" value="${nombre(etat.plafond)}"><span class="petit">Au-dessus, le logiciel vous prévient.</span></label>` : ''}</div>
       ${trop > 0 ? `<p class="alerte" style="margin-top:.875rem">${argent(trop)} de trop dans la caisse. Remettez l’argent maintenant.</p>` : ''}
       <section class="bloc"><h2>L’argent remis</h2><ul class="fil">${liste.map((v) => `<li>${avatar(v.de)}<span><b>${argent(v.montant)} ${VERS[v.vers].toLowerCase()}</b><small>${esc(nomDe(v.de))}, ${jourCourt(v.t)} à ${heure(v.t)}</small></span>${v.recu ? `<span class="bien">${icone('coche')}Reçu à ${heure(v.recu)}</span>` : peut('argent') ? `<button class="b or court" data-a="recu" data-id="${v.id}">C’est reçu</button>` : '<span class="manque">Le patron doit confirmer</span>'}</li>`).join('')}</ul></section>`
   },
@@ -216,20 +216,20 @@ const ECRANS = {
   credits() {
     const liste = etat.credits.filter((c) => c.paye < c.montant).sort((x, y) => x.t - y.t)
     return `${tete('Les crédits')}${peut('argent') ? `<div class="argent"><div class="tuile grande">Les clients vous doivent<b class="chiffre">${argent(doit())}</b></div></div>` : ''}
-      <div class="cartes" style="margin-top:.875rem">${liste.map((c) => { const jours = Math.floor((Date.now() - c.t) / 86400000); return `<article class="bon"><header><h3>${esc(c.nom)}</h3><b class="chiffre manque">${argent(c.montant - c.paye)}</b></header><p class="doux">Bon ${c.n}, ${jours < 2 ? `pris ${jourCourt(c.t)}` : `il y a ${pluriel(jours, 'jour', 'jours')}`}<br>Accordé par ${esc(nomDe(c.par))}${c.paye ? `<br>Déjà payé : ${argent(c.paye)}` : ''}</p><div class="rang"><button class="b" data-a="rappeler" data-id="${c.id}">Rappeler</button><button class="b or" data-a="a-paye" data-id="${c.id}">Il a payé</button></div></article>` }).join('')}</div>${liste.length ? '' : '<div class="vide"><p>Personne ne vous doit rien.</p></div>'}`
+      <div class="cartes" style="margin-top:.875rem">${liste.map((c) => { const jours = Math.floor((Date.now() - c.t) / 86400000); return `<article class="bon"><header><h3>${esc(c.nom)}</h3><b class="chiffre manque">${argent(c.montant - c.paye)}</b></header><p class="doux">Bon ${c.n}, ${jours < 2 ? `pris ${jourCourt(c.t)}` : `il y a ${pluriel(jours, 'jour', 'jours')}`}<br>Crédit donné par ${esc(nomDe(c.par))}${c.paye ? `<br>Déjà payé : ${argent(c.paye)}` : ''}</p><div class="rang"><button class="b" data-a="rappeler" data-id="${c.id}">Lui écrire</button><button class="b or" data-a="a-paye" data-id="${c.id}">Il a payé</button></div></article>` }).join('')}</div>${liste.length ? '' : '<div class="vide"><p>Personne ne vous doit rien.</p></div>'}`
   },
 
   journal() {
     const liste = evenements(jourDe(local.jour)).filter((e) => !local.qui || e.qui === local.qui)
     return `${tete('Qui a fait quoi')}<div class="reglages">${choixJour()}<label class="champ"><span>Qui</span><select id="qui"><option value="">Toute l’équipe</option>${etat.personnes.filter((p) => p.droits.length).map((p) => `<option value="${p.id}" ${local.qui === p.id ? 'selected' : ''}>${esc(p.nom)}, ${ROLES[p.role].nom.toLowerCase()}</option>`).join('')}</select></label></div>
-      <p class="doux" style="margin:.875rem 0 .5rem">${pluriel(liste.length, 'geste', 'gestes')}. Personne ne peut les effacer.</p>${liste.length ? `<ul class="fil">${liste.map(ligneFil).join('')}</ul>` : '<div class="vide"><p>Rien ce jour-là.</p></div>'}`
+      <p class="doux" style="margin:.875rem 0 .5rem">${pluriel(liste.length, 'ligne', 'lignes')}. Personne ne peut effacer.</p>${liste.length ? `<ul class="fil">${liste.map(ligneFil).join('')}</ul>` : '<div class="vide"><p>Rien ce jour-là.</p></div>'}`
   },
 
   feuilles() {
     const f = FEUILLES[local.feuille]
     const jour = jourDe(local.jour)
     const c = f.construire(jour)
-    return `${tete('Les feuilles')}<div class="puces" role="group" aria-label="Feuille">${Object.entries(FEUILLES).map(([id, x]) => `<button class="puce" data-a="feuille" data-id="${id}" aria-pressed="${local.feuille === id}">${x.nom}</button>`).join('')}</div>
+    return `${tete('Les feuilles du jour')}<div class="puces" role="group" aria-label="Feuille">${Object.entries(FEUILLES).map(([id, x]) => `<button class="puce" data-a="feuille" data-id="${id}" aria-pressed="${local.feuille === id}">${x.nom}</button>`).join('')}</div>
       <div class="reglages">${choixJour()}<div class="rang"><button class="b or" data-a="pdf">${icone('telecharger')}Télécharger le PDF</button><button class="b" data-a="partager">Envoyer</button></div></div>
       <div class="papier"><header>${logo()}<div><b>${esc(nomAffiche())}</b><span>${esc(lieu())}</span></div><div><b>${f.nom}</b><span>${dateLongue(jour)}</span></div></header>
       <div class="defile" tabindex="0" role="region" aria-label="${f.nom}"><table><thead><tr>${c.colonnes.map((x, i) => `<th class="${c.droite?.includes(i) ? 'd' : ''}">${x}</th>`).join('')}</tr></thead><tbody>${c.lignes.map((l) => l.groupe ? `<tr class="groupe"><th colspan="${c.colonnes.length}" scope="rowgroup">${l.groupe}</th></tr>` : `<tr>${l.map((x, i) => `<td class="${c.droite?.includes(i) ? 'd chiffre' : ''} ${c.unie === i ? 'unie' : ''} ${A_SIGNALER.includes(x) ? 'manque' : ''}">${esc(x).replace(/&#10;|\n/g, '<br>')}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${c.colonnes.length}">${c.vide}</td></tr>`}</tbody></table></div>
@@ -238,13 +238,13 @@ const ECRANS = {
 
   comptes() {
     return `${tete('Votre équipe', `<button class="b or" data-a="ajouter">${icone('plus')}Ajouter</button>`)}
-      <section><h2 class="question">Qui écrit les bons ?</h2><div class="choix deux-choix"><button data-a="qui-ecrit" data-id="vendeurs" aria-pressed="${etat.qui === 'vendeurs'}"><b>Chaque vendeur</b>Il écrit, la caisse encaisse</button><button data-a="qui-ecrit" data-id="secretaire" aria-pressed="${etat.qui === 'secretaire'}"><b>La secrétaire</b>Elle écrit et elle encaisse</button></div></section>
-      <section class="bloc"><h2>${pluriel(etat.personnes.length, 'personne', 'personnes')}</h2><ul class="gens">${etat.personnes.map((p) => `<li class="${p.actif ? '' : 'ferme'}">${avatar(p.id)}<span><b>${esc(p.nom)}</b><small>${ROLES[p.role].nom}</small></span><p>${!p.actif ? 'Pas d’accès au logiciel' : p.droits.length === DROITS.length ? 'Peut tout faire' : p.droits.map((d) => DROITS.find(([x]) => x === d)[1]).join(', ') || 'Aucun droit'}</p>${p.id === 'patron' ? '<span></span>' : `<button class="b court" data-a="regler" data-id="${p.id}">Régler</button>`}</li>`).join('')}</ul></section>`
+      <section><h2 class="question">Qui écrit les bons ?</h2><div class="choix deux-choix"><button data-a="qui-ecrit" data-id="vendeurs" aria-pressed="${etat.qui === 'vendeurs'}"><b>Chaque vendeur</b>Il écrit, le client paie à la caisse</button><button data-a="qui-ecrit" data-id="secretaire" aria-pressed="${etat.qui === 'secretaire'}"><b>La secrétaire</b>Elle écrit et elle reçoit l’argent</button></div></section>
+      <section class="bloc"><h2>${pluriel(etat.personnes.length, 'personne', 'personnes')}</h2><ul class="gens">${etat.personnes.map((p) => `<li class="${p.actif ? '' : 'ferme'}">${avatar(p.id)}<span><b>${esc(p.nom)}</b><small>${ROLES[p.role].nom}</small></span><p>${!p.actif ? 'Pas d’accès au logiciel' : p.droits.length === DROITS.length ? 'Peut tout faire' : p.droits.map((d) => DROITS.find(([x]) => x === d)[1]).join(', ') || 'Ne peut rien faire'}</p>${p.id === 'patron' ? '<span></span>' : `<button class="b court" data-a="regler" data-id="${p.id}">Changer</button>`}</li>`).join('')}</ul></section>`
   },
 }
 const livraisons = () => {
   const liste = attendues().sort((x, y) => x.t - y.t)
-  return liste.length ? `<section class="bloc attendues"><h2>En route</h2><div class="commandes">${liste.map((c) => `<article class="bon"><header><h3>${esc(fournisseur(c.f).nom)}</h3><span class="doux petit">Commande ${c.n}</span></header><ul class="marchandise">${c.lignes.map((l) => `<li>${photo(l.id)}<span><b>${produit(l.id).nom}</b><small>${quantiteEnClair(l)}</small></span></li>`).join('')}</ul><p class="doux petit">Envoyée ${jourCourt(c.t)} par ${esc(nomDe(c.qui))}</p>${peut('recevoir') ? `<button class="b or large" data-a="arrivee" data-id="${c.n}">La marchandise est arrivée</button>` : ''}${peut('commander') ? `<button class="lien" data-a="annuler-commande" data-id="${c.n}">Annuler la commande</button>` : ''}</article>`).join('')}</div></section>` : ''
+  return liste.length ? `<section class="bloc attendues"><h2>Commandé, pas encore arrivé</h2><div class="commandes">${liste.map((c) => `<article class="bon"><header><h3>${esc(fournisseur(c.f).nom)}</h3><span class="doux petit">Commande ${c.n}</span></header><ul class="marchandise">${c.lignes.map((l) => `<li>${photo(l.id)}<span><b>${produit(l.id).nom}</b><small>${quantiteEnClair(l)}</small></span></li>`).join('')}</ul><p class="doux petit">Envoyée ${jourCourt(c.t)} par ${esc(nomDe(c.qui))}</p>${peut('recevoir') ? `<button class="b or large" data-a="arrivee" data-id="${c.n}">La marchandise est arrivée</button>` : ''}${peut('commander') ? `<button class="lien" data-a="annuler-commande" data-id="${c.n}">Annuler la commande</button>` : ''}</article>`).join('')}</div></section>` : ''
 }
 const ligneFil = (e) => `<li>${avatar(e.qui)}<span><b>${esc(nomDe(e.qui))}</b><small>${esc(e.texte)}</small></span><time class="chiffre">${heure(e.t)}</time></li>`
 const choixJour = () => `<div class="bascule toujours" role="group" aria-label="Jour">${[['jour', 'Aujourd’hui'], ['hier', 'Hier']].map(([id, nom]) => `<button data-a="jour" data-id="${id}" aria-pressed="${local.jour === id}">${nom}</button>`).join('')}</div>`
@@ -257,7 +257,7 @@ const MENU = [
   ['argent', 'Caisse', 'argent', () => peut('encaisser', 'argent')],
   ['credits', 'Crédits', 'cahier', () => peut('credit', 'argent')],
   ['journal', 'Qui a fait quoi', 'yeux', () => peut('argent')],
-  ['feuilles', 'Feuilles PDF', 'page', () => peut('feuilles')],
+  ['feuilles', 'Feuilles du jour', 'page', () => peut('feuilles')],
   ['comptes', 'Équipe', 'gens', () => moi()?.role === 'patron'],
 ]
 
@@ -274,7 +274,7 @@ function dessinerListe() {
   if (ecranCourant() === 'stock') {
     const f = local.filtreStock
     const garde = { tout: () => true, bas: estBas, baisse: (p) => journeeDe(p.id).sorti > 0 }[f] ?? ((p) => p.rayon === f)
-    boite.innerHTML = enVente().filter(garde).map((p) => { const { matin, sorti, reste } = journeeDe(p.id); return `<article><button class="voir" data-a="mouvement" data-id="${p.id}">${photo(p.id)}<span><b>${p.nom}</b>${ruban(p, reste, matin)}<small class="${estBas(p) ? 'manque' : ''}">Il reste ${enMots(p, reste)}${estBas(p) ? (enRoute(p.id) ? ', commandé' : ', à commander') : ''}</small>${sorti ? `<small>Sorti aujourd’hui : ${enMots(p, sorti)}</small>` : ''}</span></button>${peut('recevoir') ? `<button class="b court" data-a="arrivage" data-id="${p.id}">${icone('plus')}Ajouter au stock</button>` : ''}</article>` }).join('') || `<div class="vide"><p>${f === 'bas' ? 'Rien à commander. Le magasin est bien garni.' : 'Rien n’est encore sorti aujourd’hui.'}</p></div>`
+    boite.innerHTML = enVente().filter(garde).map((p) => { const { matin, sorti, reste } = journeeDe(p.id); return `<article><button class="voir" data-a="mouvement" data-id="${p.id}">${photo(p.id)}<span><b>${p.nom}</b>${ruban(p, reste, matin)}<small class="${estBas(p) ? 'manque' : ''}">Il reste ${enMots(p, reste)}${estBas(p) ? (enRoute(p.id) ? ', commandé' : ', à commander') : ''}</small>${sorti ? `<small>Sorti aujourd’hui : ${enMots(p, sorti)}</small>` : ''}</span></button>${peut('recevoir') ? `<button class="b court" data-a="arrivage" data-id="${p.id}">${icone('plus')}Ajouter au stock</button>` : ''}</article>` }).join('') || `<div class="vide"><p>${f === 'bas' ? 'Rien à commander. Il reste assez de tout.' : 'Rien n’est encore sorti aujourd’hui.'}</p></div>`
     return
   }
   boite.innerHTML = chercherProduits(enVente().filter((p) => !local.rayon || p.rayon === local.rayon), local.texte).map((p) => `<button data-a="prendre" data-id="${p.id}" ${libre(p) <= 0 ? 'disabled' : ''}>${photo(p.id)}<b>${p.nom}</b><small class="${libre(p) <= p.seuil ? 'manque' : ''}">${enMots(p, libre(p))}</small></button>`).join('') || `<div class="vide" style="grid-column:1/-1"><p>Aucun produit pour « ${esc(local.texte)} ».</p></div>`
@@ -288,7 +288,7 @@ function dessinerBon() {
   const plein = local.bon.lignes.length > 0
   if (panneau) panneau.innerHTML = `<h2>Le bon</h2>${plein ? lignesDuBon() + finDuBon() : '<p class="doux">Touchez un produit pour l’ajouter.</p>'}`
   const voir = plein && ecranCourant() === 'nouveau'
-  $('#barre').innerHTML = voir ? `<button class="barre" data-a="voir-bon">${icone('bon')}Le bon, ${pluriel(local.bon.lignes.length, 'article', 'articles')}${icone('fleche')}</button>` : ''
+  $('#barre').innerHTML = voir ? `<button class="barre" data-a="voir-bon">${icone('bon')}Le bon, ${pluriel(local.bon.lignes.length, 'produit', 'produits')}${icone('fleche')}</button>` : ''
   document.body.classList.toggle('a-barre', voir)
 }
 function afficher(enHaut = false) {
@@ -320,7 +320,7 @@ const alerteManque = (court) => (court.length ? `<p class="alerte">Il n’y en a
 function encaisser(b) {
   local.encaisse = b.n
   ouvrir(`${esc(b.client)}, bon ${b.n}`, `${alerteManque(pasAssez(b))}<ul class="lignes">${b.lignes.map((l) => `<li>${photo(l.id)}<span><b>${produit(l.id).nom}</b><small>${quantiteEnClair(l)}</small></span></li>`).join('')}</ul>
-    <label class="champ"><span>Le client paie combien ?</span><input id="montant" class="gros-montant" inputmode="numeric" autocomplete="off" placeholder="0"></label><p class="doux petit">Vos prix seront déjà là. Ici vous écrivez ce que le client donne, comme au comptoir.</p>
+    <label class="champ"><span>Le client paie combien ?</span><input id="montant" class="gros-montant" inputmode="numeric" autocomplete="off" placeholder="0"></label><p class="doux petit">Dans le vrai logiciel, vos prix seront déjà là. Ici, écrivez ce que le client donne.</p>
     <p class="alerte" id="montant-erreur" hidden>Écrivez le montant que le client paie.</p>
     <div class="choix"><button data-a="paye" data-id="especes"><b>Espèces</b>dans la caisse</button><button data-a="paye" data-id="momo"><b>MoMo</b>sur le numéro du patron</button>${peut('credit') ? '<button data-a="paye" data-id="credit"><b>À crédit</b>il paiera plus tard</button>' : ''}</div>`)
   $('#montant').focus()
@@ -398,13 +398,13 @@ Object.assign(GESTES, {
     sauver()
     $('#feuille').close()
     afficher()
-    annoncer(`Bon ${b.n} ${d.id === 'credit' ? 'parti à crédit' : 'payé'}. Le magasin peut sortir la marchandise.`)
+    annoncer(`Bon ${b.n} ${d.id === 'credit' ? 'parti à crédit' : 'payé'}. Le magasin peut donner la marchandise.`)
   },
   sortir(d) {
     const b = bonNumero(d.id)
     local.sort = b.n
     const court = pasAssez(b)
-    ouvrir(`Sortir le bon ${b.n}`, `${alerteManque(court) || '<p class="doux">Cochez chaque produit quand vous le donnez.</p>'}<ul class="a-cocher">${b.lignes.map((l) => `<li><label><input type="checkbox" class="donne" ${court.length ? 'disabled' : ''}>${photo(l.id)}<span><b>${produit(l.id).nom}</b><small>${quantiteEnClair(l)}</small></span></label></li>`).join('')}</ul><button class="b or large" id="tout-donne" data-a="sorti" disabled>${b.ou ? 'Chargé pour la livraison' : 'Tout est donné'}</button>`)
+    ouvrir(`Bon ${b.n} : donnez la marchandise`, `${alerteManque(court) || '<p class="doux">Cochez chaque produit quand vous le donnez.</p>'}<ul class="a-cocher">${b.lignes.map((l) => `<li><label><input type="checkbox" class="donne" ${court.length ? 'disabled' : ''}>${photo(l.id)}<span><b>${produit(l.id).nom}</b><small>${quantiteEnClair(l)}</small></span></label></li>`).join('')}</ul><button class="b or large" id="tout-donne" data-a="sorti" disabled>${b.ou ? 'Tout est chargé' : 'Tout est donné'}</button>`)
   },
   sorti() {
     const b = bonNumero(local.sort)
@@ -448,7 +448,7 @@ Object.assign(GESTES, {
   arrivee(d) {
     const c = etat.commandes.find((x) => x.n === Number(d.id))
     local.arrivee = c.n
-    ouvrir(`Commande ${c.n} : comptez`, `<p class="doux">Écrivez ce qui est vraiment arrivé. S’il en manque, le logiciel s’en souvient.</p><ul class="compter">${c.lignes.map((l, i) => { const p = produit(l.id); return `<li>${photo(l.id)}<label for="recu-${i}"><b>${p.nom}</b><small>Commandé : ${quantiteEnClair(l)}</small></label><input id="recu-${i}" class="recu" inputmode="decimal" autocomplete="off" value="${String(l.q).replace('.', ',')}"></li>` }).join('')}</ul><p class="alerte" id="recu-erreur" hidden>Écrivez un nombre pour chaque produit, ou 0 si rien n’est arrivé.</p><button class="b or large" data-a="arrivee-ok">Ajouter au stock</button>`)
+    ouvrir(`Commande ${c.n} : comptez`, `<p class="doux">Écrivez ce qui est vraiment arrivé. S’il en manque, ce sera noté.</p><ul class="compter">${c.lignes.map((l, i) => { const p = produit(l.id); return `<li>${photo(l.id)}<label for="recu-${i}"><b>${p.nom}</b><small>Commandé : ${quantiteEnClair(l)}</small></label><input id="recu-${i}" class="recu" inputmode="decimal" autocomplete="off" value="${String(l.q).replace('.', ',')}"></li>` }).join('')}</ul><p class="alerte" id="recu-erreur" hidden>Écrivez un nombre pour chaque produit, ou 0 si rien n’est arrivé.</p><button class="b or large" data-a="arrivee-ok">Ajouter au stock</button>`)
   },
   'arrivee-ok'() {
     const c = etat.commandes.find((x) => x.n === local.arrivee)
@@ -461,7 +461,7 @@ Object.assign(GESTES, {
     sauver()
     afficher()
     const m = manques(c)
-    montrerStock(q.some((x) => x > 0) ? 'Le stock a monté' : 'Rien n’est arrivé', avant, m.length ? `<p class="alerte">Il manque : ${m.map((l) => `${produit(l.id).nom}, ${quantiteEnClair(l)}`).join('. ')}. Vous le retrouvez dans « Commandes reçues ».</p>` : '<p class="bien">Rien ne manque.</p>')
+    montrerStock(q.some((x) => x > 0) ? 'Le stock a monté' : 'Rien n’est arrivé', avant, m.length ? `<p class="alerte">Il manque : ${m.map((l) => `${produit(l.id).nom}, ${quantiteEnClair(l)}`).join('. ')}. Vous le retrouvez dans « Commandes arrivées ».</p>` : '<p class="bien">Rien ne manque.</p>')
   },
 
   remettre() {
@@ -523,7 +523,7 @@ Object.assign(GESTES, {
       <button class="b large ${p.actif ? 'rouge' : ''}" data-a="bloquer">${p.actif ? 'Bloquer son compte' : 'Ouvrir son compte'}</button><button class="b or large" data-a="regler-fini">C’est bon</button>`)
   },
   bloquer() { const p = personne(local.regle); p.actif = !p.actif; noter('cadenas', `${p.actif ? 'A ouvert' : 'A bloqué'} le compte de ${p.nom}`); sauver(); $('#feuille').close(); afficher(); annoncer(`Le compte de ${p.nom} est ${p.actif ? 'ouvert' : 'bloqué'}.`) },
-  'regler-fini'() { noter('gens', `A réglé les droits de ${personne(local.regle).nom}`); sauver(); $('#feuille').close(); afficher() },
+  'regler-fini'() { noter('gens', `A changé ce que ${personne(local.regle).nom} peut faire`); sauver(); $('#feuille').close(); afficher() },
   ajouter: () => ouvrir('Ajouter quelqu’un', `<label class="champ"><span>Son nom</span><input id="nouveau-nom" autocomplete="off" autocapitalize="words" maxlength="30"></label><p class="alerte" id="nouveau-erreur" hidden>Écrivez son nom.</p><label class="champ"><span>Son rôle</span><select id="nouveau-role">${Object.entries(ROLES).filter(([id]) => id !== 'patron').map(([id, r]) => `<option value="${id}" ${id === 'vendeur' ? 'selected' : ''}>${r.nom}</option>`).join('')}</select></label><button class="b or large" data-a="ajouter-ok">Créer son compte</button>`),
   'ajouter-ok'() {
     const nom = $('#nouveau-nom').value.trim()

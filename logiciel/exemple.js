@@ -3,13 +3,13 @@
 // Les montants sont des exemples de ce que paient des clients, jamais le prix d'un produit.
 const DROITS = [
   ['bon', 'Faire un bon', 'Écrire ce que prend le client'],
-  ['encaisser', 'Prendre l’argent', 'Encaisser et remettre la caisse'],
-  ['sortir', 'Sortir la marchandise', 'Donner au client ce qui est payé'],
+  ['encaisser', 'Recevoir l’argent', 'Ce que le client paie'],
+  ['sortir', 'Donner la marchandise', 'Au client qui a payé'],
   ['recevoir', 'Ajouter au stock', 'Quand la marchandise arrive'],
-  ['commander', 'Commander', 'Envoyer la commande au fournisseur'],
+  ['commander', 'Commander', 'Envoyer la liste au fournisseur'],
   ['quantites', 'Voir le stock', 'Ce qui reste au magasin'],
-  ['credit', 'Accorder un crédit', 'Laisser partir sans être payé'],
-  ['feuilles', 'Sortir les feuilles PDF', 'Ventes, stock, caisse'],
+  ['credit', 'Vendre à crédit', 'Le client paiera plus tard'],
+  ['feuilles', 'Voir les feuilles du jour', 'Ventes, stock, caisse'],
   ['argent', 'Voir tout l’argent', 'Caisse, coffre, banque, crédits'],
 ]
 const ROLES = {

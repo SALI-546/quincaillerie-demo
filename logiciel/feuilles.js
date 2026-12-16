@@ -11,7 +11,7 @@ const FEUILLES = {
       const bons = etat.bons.filter((b) => b.paye && memeJour(b.paye[1], jour))
       const somme = (mode) => bons.filter((b) => !mode || b.mode === mode).reduce((s, b) => s + b.montant, 0)
       return {
-        colonnes: ['N°', 'Heure', 'Client', 'Marchandise', 'Écrit par', 'Encaissé par', 'Sorti par', 'Paiement', 'Montant'],
+        colonnes: ['N°', 'Heure', 'Client', 'Marchandise', 'Écrit par', 'Caisse', 'Donné par', 'Paiement', 'Montant'],
         droite: [8],
         unie: 3,
         lignes: bons.map((b) => [b.n, heure(b.paye[1]), b.client, b.lignes.map((l) => `${produit(l.id).nom}, ${quantiteEnClair(l)}`).join('\n'), nomDe(b.fait[0]), nomDe(b.paye[0]), b.sorti ? nomDe(b.sorti[0]) : 'Pas encore', MODES[b.mode], argent(b.montant)]),
@@ -21,16 +21,16 @@ const FEUILLES = {
     },
   },
   caisse: {
-    nom: 'Caisse et versements',
+    nom: 'Argent de la caisse',
     construire(jour) {
       const c = caisseDu(jour)
       const liste = etat.versements.filter((v) => memeJour(v.t, jour))
       return {
-        colonnes: ['Heure', 'Qui remet', 'Où va l’argent', 'Montant', 'Reçu'],
+        colonnes: ['Heure', 'Qui remet', 'Où va l’argent', 'Montant', 'Bien reçu ?'],
         droite: [3],
         lignes: liste.map((v) => [heure(v.t), nomDe(v.de), VERS[v.vers], argent(v.montant), v.recu ? `Oui, à ${heure(v.recu)}` : 'Pas encore confirmé']),
-        totaux: [['Espèces reçues', argent(c.especes)], ['Remis', argent(c.remis)], ['Reste dans la caisse', argent(c.reste)], ['MoMo reçu', argent(c.momo)]],
-        vide: 'Aucun versement ce jour-là.',
+        totaux: [['Espèces reçues', argent(c.especes)], ['Argent remis', argent(c.remis)], ['Reste dans la caisse', argent(c.reste)], ['MoMo reçu', argent(c.momo)]],
+        vide: 'Personne n’a remis d’argent ce jour-là.',
       }
     },
   },
@@ -57,11 +57,11 @@ const FEUILLES = {
         })
         .filter((l) => l[2] || l[3] || l[5])
       return {
-        colonnes: ['Nom', 'Rôle', 'Bons écrits', 'Bons encaissés', 'Argent reçu', 'Bons sortis'],
+        colonnes: ['Nom', 'Rôle', 'Bons écrits', 'Passés à la caisse', 'Argent reçu', 'Marchandises données'],
         droite: [2, 3, 4, 5],
         lignes: lignes.map((l) => l.map((x, i) => (i === 4 ? (x ? argent(x) : '') : i > 1 ? x || '' : x))),
         totaux: [['Personnes au travail', nombre(lignes.length)]],
-        vide: 'Personne n’a rien enregistré ce jour-là.',
+        vide: 'Personne n’a rien noté ce jour-là.',
       }
     },
   },

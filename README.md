@@ -5,7 +5,7 @@ Un exemple pour une quincaillerie de Parakou : on tape le nom de la boutique, et
 - `index.html` : préparer la démo (nom, logo, couleur, rayons)
 - `site/` : le site pour les clients, avec une liste à envoyer par WhatsApp
 - `presentation/` : le pitch en 8 pages, au nom de la boutique
-- `logiciel/` : le logiciel de la boutique (bons, caisse, stock, commandes aux fournisseurs, crédits, équipe, feuilles PDF)
+- `logiciel/` : le logiciel de la boutique (bons, caisse, stock, commandes aux fournisseurs, crédits, équipe, feuilles du jour)
 - `commun/` : l'identité de la boutique, les produits et le style partagé
 - `credits.html` : auteurs et licences des photos
 

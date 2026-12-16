@@ -11,7 +11,7 @@ const mots = rayonsOuverts().map((r) => r.mot)
 const listeMots = mots.length > 1 ? `${mots.slice(0, -1).join(', ')} et ${mots.at(-1)}` : mots[0]
 
 $('#haut').innerHTML = `<div class="large-page"><a class="maison" href="#entree">${logo()}<b>${esc(lier(nomAffiche()))}</b></a>
-  <nav aria-label="Principal"><a href="#rayons">Nos rayons</a><a href="#commander">Comment commander</a><a href="#venir">Nous trouver</a></nav>
+  <nav aria-label="Principal"><a href="#rayons">Nos produits</a><a href="#commander">Comment commander</a><a href="#venir">Nous trouver</a></nav>
   <button class="b or demande" data-a="demande">${icone('panier')}Ma liste <i id="combien-dans">0</i></button></div>`
 
 $('#vue').innerHTML = `
@@ -21,10 +21,10 @@ $('#vue').innerHTML = `
       <form class="recherche" id="chercher" role="search">${icone('loupe')}<label class="cache" for="recherche">Chercher un produit</label><input id="recherche" type="search" autocomplete="off" enterkeyhint="search" placeholder="Câble, robinet, peinture…"></form></div></div></section>
   <div class="faits"><ul class="large-page">
     <li>${icone('bon')}Le prix par WhatsApp, sans vous déplacer</li>
-    <li>${icone(boutique.livre ? 'camion' : 'panier')}${boutique.livre ? 'Livraison à Parakou' : 'À retirer à la boutique'}</li>
+    <li>${icone(boutique.livre ? 'camion' : 'panier')}${boutique.livre ? 'Livraison à Parakou' : 'À prendre à la boutique'}</li>
     <li>${icone('horloge')}${esc(boutique.heures.trim() || 'Ouvert du lundi au samedi')}</li></ul></div>
   <div class="large-page">
-    <section class="bloc" id="rayons"><h2>Nos rayons</h2><div class="rayons">${rayonsOuverts().map((r) => `<button data-a="rayon" data-id="${r.id}" aria-pressed="false">${photo(r.photo)}<span>${r.nom}</span></button>`).join('')}</div></section>
+    <section class="bloc" id="rayons"><h2>Ce que nous vendons</h2><div class="rayons">${rayonsOuverts().map((r) => `<button data-a="rayon" data-id="${r.id}" aria-pressed="false">${photo(r.photo)}<span>${r.nom}</span></button>`).join('')}</div></section>
     <section class="catalogue" id="produits"><aside aria-label="Rayons">${boutonsRayons('')}</aside><div>
       <div class="puces" role="group" aria-label="Rayons">${boutonsRayons('puce')}</div>
       <h2 id="titre-produits"></h2><p class="compte doux" id="compte"></p><div class="produits" id="liste"></div></div></section>
@@ -35,7 +35,7 @@ $('#vue').innerHTML = `
     <section class="bloc venir" id="venir"><h2>${esc(lier(nomAffiche()))}</h2><ul>
       <li>${icone('lieu')}${esc(lieu())}</li><li>${icone('horloge')}${esc(boutique.heures.trim() || 'Du lundi au samedi')}</li>${boutique.tel ? `<li>${icone('telephone')}${esc(boutique.tel)}</li>` : ''}</ul>
       <button class="b" data-a="question">Poser une question</button></section></div>`
-$('#pied').innerHTML = `<p>Exemple de site. Les produits et les photos seront les vôtres.</p><p><a href="../credits.html">Crédits des photos</a></p>`
+$('#pied').innerHTML = `<p>Exemple de site. Les produits et les photos seront les vôtres.</p><p><a href="../credits.html">Auteurs des photos</a></p>`
 
 function boutonsRayons(classe) {
   const bouton = (id, nom, n) => `<button class="${classe}" data-a="rayon" data-id="${id}" aria-pressed="${(filtre.rayon ?? '') === id}">${nom}${classe ? '' : `<span class="chiffre">${n}</span>`}</button>`
@@ -62,7 +62,7 @@ function dessinerPanier() {
   garder(CLE_PANIER, panier)
   $('#combien-dans').textContent = panier.length
   document.body.classList.toggle('a-demande', panier.length > 0)
-  $('#barre').innerHTML = panier.length ? `<button class="barre" data-a="demande">${icone('panier')}Ma liste, ${pluriel(panier.length, 'article', 'articles')}${icone('fleche')}</button>` : ''
+  $('#barre').innerHTML = panier.length ? `<button class="barre" data-a="demande">${icone('panier')}Ma liste, ${pluriel(panier.length, 'produit', 'produits')}${icone('fleche')}</button>` : ''
 }
 const enClair = (l) => { const u = produit(l.id).unites[l.u]; return pluriel(l.q, u.nom, u.pluriel) }
 
