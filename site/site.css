@@ -1,0 +1,89 @@
+html { scroll-padding-top: 5rem; }
+.large-page { max-width: 80rem; margin: 0 auto; padding-left: 1rem; padding-right: 1rem; }
+.haut { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--trait); }
+.haut > div { display: flex; align-items: center; gap: 1rem; min-height: 4.25rem; }
+.maison { display: flex; align-items: center; gap: 0.625rem; flex: 1; min-width: 0; text-decoration: none; min-height: 3rem; }
+.maison svg { width: 2.75rem; height: 2.75rem; flex: none; }
+.maison b { font: 700 1.25rem/1.02 var(--titre); }
+.haut nav { display: none; gap: 1.5rem; font-weight: 600; }
+.haut nav a { text-decoration: none; min-height: 3rem; display: grid; place-items: center; }
+.haut nav a:hover { text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 2px; }
+.demande { position: relative; }
+.demande i { font-style: normal; min-width: 1.5rem; height: 1.5rem; border-radius: 0.75rem; background: var(--encre); color: #fff; display: grid; place-items: center; font-size: 0.9375rem; padding: 0 0.375rem; }
+
+.entree { position: relative; isolation: isolate; background: var(--encre); color: #fff; }
+.entree > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.entree::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(20 36 43 / 0.5), rgb(20 36 43 / 0.9)); }
+.entree > div { padding-top: 2rem; padding-bottom: 2rem; }
+.entree .enseigne { box-shadow: 0 0.375rem 0 rgb(0 0 0 / 0.55); }
+.entree h1 { font-size: 1.875rem; margin-top: 1.75rem; max-width: 18ch; }
+.entree p { font-weight: 600; margin: 0.625rem 0 1.125rem; max-width: 42ch; }
+.faits { display: grid; gap: 0.625rem; padding: 1.125rem 1rem; background: var(--encre); color: #fff; }
+.faits li { display: flex; align-items: center; gap: 0.625rem; font-weight: 600; }
+
+.rayons { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; }
+.rayons button { border: 0; padding: 0; background: var(--surface); border-radius: var(--rayon); overflow: hidden; text-align: left; display: flex; flex-direction: column; }
+.rayons img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.rayons span { padding: 0.625rem 0.75rem 0.75rem; font: 700 1.25rem/1.05 var(--titre); }
+.rayons button:hover img { filter: brightness(1.08); }
+.rayons button[aria-pressed='true'] { outline: 4px solid var(--encre); outline-offset: -4px; }
+
+.catalogue { margin-top: 2rem; }
+.catalogue aside { display: none; }
+.compte { margin: 0.75rem 0; }
+.produits { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; }
+.produit { background: var(--surface); border-radius: var(--rayon); overflow: hidden; display: flex; flex-direction: column; position: relative; }
+.produit .image { border: 0; padding: 0; background: var(--fond); width: 100%; display: block; }
+.produit img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.produit .dit { padding: 0.75rem; display: flex; flex-direction: column; gap: 0.25rem; flex: 1; }
+.produit h3 { font: 700 1.0625rem/1.2 var(--texte); }
+.produit p { font-size: 0.9375rem; line-height: 1.3; }
+.produit .b { margin-top: auto; }
+.produit .dit > p { margin-bottom: 0.625rem; }
+.produit .dans-demande { background: var(--vert-fond); border-color: var(--vert); color: var(--vert); }
+
+.etapes { display: grid; gap: 0.625rem; counter-reset: e; }
+.etapes li { background: var(--surface); border-radius: var(--rayon); padding: 1.125rem; counter-increment: e; display: grid; grid-template-columns: auto 1fr; gap: 0 1rem; }
+.etapes li::before { content: counter(e); font: 700 3rem/0.85 var(--titre); grid-row: 1 / 3; }
+.venir { background: var(--marque); color: var(--sur-marque); border-radius: var(--rayon); padding: 1.5rem; display: grid; gap: 1rem; }
+.venir li { display: flex; gap: 0.75rem; align-items: center; font-weight: 600; min-height: 2.25rem; }
+.venir .b { border-color: var(--encre); color: var(--encre); background: #fff; }
+footer { margin-top: 2.5rem; padding: 1.5rem 1rem 2rem; text-align: center; color: var(--encre-2); font-size: 0.9375rem; }
+body.a-demande footer { padding-bottom: 7rem; }
+.barre { position: fixed; inset: auto 0 0; z-index: 5; width: 100%; min-height: 4.5rem; padding: 0.5rem 1rem calc(0.5rem + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 0.75rem; background: var(--ruban); color: #14242b; border: 0; border-top: 3px solid var(--encre); font-weight: 700; text-align: left; }
+.barre .ic:last-child { margin-left: auto; }
+
+@media (min-width: 40rem) {
+  .rayons { grid-template-columns: repeat(4, 1fr); }
+  .produits { grid-template-columns: repeat(3, 1fr); }
+  .faits ul { display: flex; justify-content: space-between; gap: 1.5rem; }
+}
+@media (min-width: 64rem) {
+  .large-page { padding-left: 2rem; padding-right: 2rem; }
+  .haut nav { display: flex; }
+  .maison svg { width: 3.25rem; height: 3.25rem; }
+  .maison b { font-size: 1.5rem; }
+  .entree > div { display: grid; grid-template-columns: 1fr 1.1fr; gap: 3.5rem; align-items: center; padding-top: 4.5rem; padding-bottom: 4.5rem; }
+  .entree .enseigne { min-height: 15rem; padding: 2.25rem; gap: 1.5rem; }
+  .entree .enseigne > svg { width: 8rem; height: 8rem; }
+  .entree .enseigne strong { font-size: calc(var(--t, 2.25rem) * 1.35); }
+  .entree .enseigne em { font-size: 1.1875rem; }
+  .entree h1 { font-size: 3.25rem; margin-top: 0; }
+  .entree p { font-size: 1.1875rem; }
+  h2 { font-size: 2rem; }
+  .bloc { margin-top: 3.5rem; }
+  .catalogue { display: grid; grid-template-columns: 16rem 1fr; gap: 2rem; margin-top: 3.5rem; align-items: start; }
+  .catalogue aside { display: grid; gap: 0.25rem; position: sticky; top: 5.5rem; }
+  .catalogue aside button { display: flex; justify-content: space-between; align-items: center; min-height: 3rem; padding: 0 0.875rem; border: 0; border-radius: var(--rayon); background: none; font-weight: 600; text-align: left; }
+  .catalogue aside button:hover { background: #dbe2e2; }
+  .catalogue aside button[aria-pressed='true'] { background: var(--encre); color: #fff; }
+  .catalogue .puces { display: none; }
+  .produits { grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr)); gap: 1rem; }
+  .etapes { grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .venir { grid-template-columns: 1.2fr 1fr auto; align-items: center; padding: 2rem; }
+  #barre { display: none; }
+  body.a-demande footer { padding-bottom: 2rem; }
+}
+@media (max-width: 63.99rem) { .demande { display: none; } }
+
+.cherche .faits, .cherche #rayons { display: none; }

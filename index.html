@@ -4,33 +4,107 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Votre quincaillerie</title>
-    <meta name="description" content="Démonstration : un site et une caisse pour une quincaillerie." />
+    <meta name="description" content="Démonstration : un site et un logiciel pour une quincaillerie." />
     <!-- une démonstration n'a rien à faire dans Google -->
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#14242b" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="icone-192.png" />
     <link rel="apple-touch-icon" href="icone-192.png" />
-    <link rel="preload" href="polices/BarlowCondensed-700.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="style.css?v=2" />
+    <link rel="stylesheet" href="commun/base.css?v=3" />
+    <style>
+      main { max-width: 70rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+      .nom-geant { width: 100%; min-height: 4rem; margin: 0.875rem 0 1rem; padding: 0.25rem 0.875rem; border: 3px solid var(--encre); border-radius: var(--rayon); background: var(--surface); font: 700 1.625rem/1.1 var(--titre); }
+      .logos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.625rem; }
+      .logos button { min-height: 6.5rem; display: grid; place-items: center; border: 2px solid var(--trait); background: var(--surface); border-radius: var(--rayon); padding: 0.625rem; }
+      .logos button[aria-pressed='true'] { border: 3px solid var(--encre); }
+      .logos svg { width: 100%; max-width: 5.5rem; height: auto; }
+      .couleurs { display: flex; gap: 0.625rem; margin-top: 0.75rem; }
+      .couleurs button { width: 3rem; height: 3rem; border-radius: var(--rayon); border: 2px solid var(--surface); box-shadow: 0 0 0 2px var(--trait); background: var(--c); }
+      .couleurs button[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--encre); }
+      .portes { display: grid; gap: 0.875rem; }
+      .porte { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; min-height: 13rem; padding: 1.125rem; border-radius: var(--rayon); text-decoration: none; color: #fff; background: var(--encre); isolation: isolate; }
+      .porte img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+      .porte::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(20 36 43 / 0.25), rgb(20 36 43 / 0.92)); }
+      .porte b { font: 700 2rem/1 var(--titre); display: flex; align-items: center; gap: 0.625rem; }
+      .porte span { font-weight: 600; margin-top: 0.375rem; }
+      .vend { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; }
+      .vend button { display: flex; align-items: center; gap: 0.625rem; min-height: 4rem; padding: 0.375rem 0.625rem 0.375rem 0.375rem; border: 2px solid var(--trait); border-radius: var(--rayon); background: var(--surface); text-align: left; font-weight: 600; line-height: 1.15; color: var(--encre-2); }
+      .vend img { width: 3rem; height: 3rem; border-radius: 0.25rem; object-fit: cover; flex: none; filter: grayscale(1) opacity(0.5); }
+      .vend button[aria-pressed='true'] { border-color: var(--encre); color: var(--encre); }
+      .vend button[aria-pressed='true'] img { filter: none; }
+      .deux { display: grid; gap: 0.875rem; }
+      @media (min-width: 64rem) {
+        main { padding-top: 2.5rem; }
+        h1 { font-size: 3rem; }
+        .tout { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+        .tout > div:last-child > .bloc:first-child { margin-top: 0; }
+        .deux { grid-template-columns: 1fr 1fr; }
+        .porte { min-height: 15rem; }
+        .portes { grid-template-columns: 1fr 1fr; }
+      }
+    </style>
   </head>
   <body>
-    <header class="haut">
-      <div class="haut-dedans">
-        <a class="maison" href="#boutique" id="maison"></a>
-        <nav class="bascule" aria-label="Le site ou la caisse">
-          <a href="#site" data-pour="site">Le site</a>
-          <a href="#vendre" data-pour="caisse">La caisse</a>
-        </nav>
-      </div>
-      <nav class="onglets" id="onglets" aria-label="La caisse"></nav>
-    </header>
-    <main id="vue" tabindex="-1"></main>
-    <div id="barre-ticket"></div>
+    <main id="vue"></main>
     <dialog id="feuille" aria-labelledby="feuille-titre"></dialog>
     <p id="annonce" role="status" aria-live="polite"></p>
-    <noscript>Cette démonstration a besoin de JavaScript.</noscript>
-    <script src="donnees.js?v=2"></script>
-    <script src="app.js?v=2"></script>
+    <script src="commun/produits.js?v=3"></script>
+    <script src="commun/identite.js?v=3"></script>
+    <script>
+      const b = boutique
+      $('#vue').innerHTML = `<div class="tout"><div>
+        <h1><label for="nom">Comment s’appelle votre quincaillerie ?</label></h1>
+        <input class="nom-geant" id="nom" data-champ="nom" maxlength="60" autocomplete="off" autocapitalize="words" placeholder="Écrivez le nom ici" value="${esc(b.nom)}">
+        <div id="enseigne"></div>
+        <section class="bloc"><h2>Votre logo</h2><div class="logos" id="logos"></div>
+          <div class="couleurs" role="group" aria-label="Couleur">${COULEURS.map(([nom, fond], i) => `<button data-a="couleur" data-id="${i}" style="--c:${fond}" aria-label="${nom}" aria-pressed="${b.couleur === i}"></button>`).join('')}</div></section>
+        </div><div>
+        <section class="bloc portes">
+          <a class="porte" href="site/">${photo('fond')}<b>Votre site ${icone('fleche')}</b><span>Ce que voient vos clients</span></a>
+          <a class="porte" href="logiciel/">${photo('metre')}<b>Votre logiciel ${icone('fleche')}</b><span>Ce que vous et votre équipe utilisez</span></a></section>
+        <section class="bloc"><h2>Que vendez-vous ?</h2><div class="vend">${RAYONS.map((r) => `<button data-a="eteindre" data-id="${r.id}" aria-pressed="${!b.eteints.includes(r.id)}">${photo(r.photo)}<span>${r.nom}</span></button>`).join('')}</div></section>
+        <section class="bloc"><h2>Où vous trouver</h2><div class="deux">
+          <label class="champ"><span>Quartier</span><input data-champ="quartier" autocomplete="off" maxlength="40" placeholder="Ex. : Banikanni" value="${esc(b.quartier)}"></label>
+          <label class="champ"><span>Numéro WhatsApp</span><input data-champ="tel" type="tel" autocomplete="off" maxlength="20" placeholder="01 …" value="${esc(b.tel)}"></label>
+          <label class="champ"><span>Heures d’ouverture</span><input data-champ="heures" autocomplete="off" maxlength="60" placeholder="Ex. : lundi à samedi, 8 h à 19 h" value="${esc(b.heures)}"></label>
+          <div class="champ"><span id="livre">Vous livrez à Parakou ?</span><div class="rang" role="group" aria-labelledby="livre"><button class="b" data-a="livre" data-id="1" aria-pressed="${b.livre}">Oui</button><button class="b" data-a="livre" data-id="" aria-pressed="${!b.livre}">Non</button></div></div></div></section>
+        <section class="bloc rang"><button class="b" data-a="logo-image">Télécharger le logo</button><button class="b" data-a="envoyer">Envoyer cette démo</button></section>
+        <button class="lien" data-a="effacer">Tout remettre à zéro</button></div></div>`
+      function dessiner() {
+        habiller()
+        document.title = nomAffiche()
+        $('#enseigne').innerHTML = `<div class="enseigne">${logo(undefined, b.logo === 0)}<div><strong style="--t:${tailleNom(nomAffiche(), 2.75, 1.375)}">${esc(lier(nomAffiche()))}</strong><em>${esc(lieu())}</em></div></div>`
+        $('#logos').innerHTML = ['Écrou', 'Mètre ruban', 'Marteau'].map((t, i) => `<button data-a="logo" data-id="${i}" aria-label="${t}" aria-pressed="${b.logo === i}">${logo(i)}</button>`).join('')
+      }
+      const presser = (geste, id) => $$(`[data-a="${geste}"]`).forEach((x) => x.setAttribute('aria-pressed', x.dataset.id === id))
+      Object.assign(GESTES, {
+        logo(d) { b.logo = Number(d.id); garderBoutique(); dessiner(); $(`#logos [data-id="${d.id}"]`).focus() },
+        couleur(d) { b.couleur = Number(d.id); garderBoutique(); presser('couleur', d.id); dessiner() },
+        livre(d) { b.livre = d.id === '1'; garderBoutique(); presser('livre', d.id) },
+        eteindre(d, bouton) {
+          const ouvert = !b.eteints.includes(d.id)
+          if (ouvert && rayonsOuverts().length === 1) return annoncer('Gardez au moins un rayon.')
+          b.eteints = ouvert ? [...b.eteints, d.id] : b.eteints.filter((id) => id !== d.id)
+          bouton.setAttribute('aria-pressed', !ouvert)
+          garderBoutique()
+        },
+        async 'logo-image'() {
+          try {
+            const toile = await logoEnImage(true)
+            toile.toBlob((f) => telecharger(f, `logo-${nomDeFichier(nomAffiche())}.png`), 'image/png')
+            annoncer('Logo enregistré dans vos téléchargements.')
+          } catch (erreur) {
+            console.error('logo non enregistré', erreur)
+            annoncer('Le logo n’a pas pu être enregistré. Faites une capture d’écran.')
+          }
+        },
+        envoyer: () => whatsapp(`${nomAffiche()}, voici votre exemple.\n\nVotre site : ${lienVers('site/')}\n\nVotre logiciel : ${lienVers('logiciel/')}`),
+        effacer: () => ouvrir('Tout remettre à zéro ?', '<p>Le nom, le logo et les essais du logiciel s’effacent.</p><div class="rang"><button class="b" data-a="fermer">Non</button><button class="b rouge" data-a="effacer-oui">Oui, effacer</button></div>'),
+        'effacer-oui'() { ['demo-boutique-v3', 'demo-logiciel-v3', 'demo-demandes-v3', 'demo-panier-v3'].forEach((cle) => localStorage.removeItem(cle)); location.reload() },
+      })
+      document.addEventListener('input', (e) => { const c = e.target.dataset.champ; if (c) { b[c] = e.target.value; garderBoutique(); dessiner() } })
+      dessiner()
+    </script>
   </body>
 </html>
