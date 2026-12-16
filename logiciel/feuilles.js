@@ -35,14 +35,14 @@ const FEUILLES = {
     },
   },
   stock: {
-    nom: 'État du stock',
-    sansJour: true,
-    construire() {
-      const bas = enVente().filter(estBas)
+    nom: 'Stock du jour',
+    construire(jour) {
+      const releve = (p) => { const j = journeeDe(p.id, jour); return [p.nom, enMots(p, j.matin), j.entre ? enMots(p, j.entre) : '', j.sorti ? enMots(p, j.sorti) : '', enMots(p, j.reste), j.reste <= p.seuil ? (enRoute(p.id) ? 'Commandé' : 'À commander') : ''] }
+      const bas = enVente().filter((p) => journeeDe(p.id, jour).reste <= p.seuil)
       return {
-        colonnes: ['Rayon', 'Produit', 'Il reste', 'À faire'],
-        lignes: rayonsOuverts().flatMap((r) => PRODUITS.filter((p) => p.rayon === r.id).map((p, i) => [i ? '' : r.nom, p.nom, enMots(p, etat.stock[p.id]), estBas(p) ? 'À racheter' : ''])),
-        totaux: [['Produits', nombre(enVente().length)], ['À racheter', nombre(bas.length)]],
+        colonnes: ['Produit', 'Le matin', 'Entré', 'Sorti', 'Il reste', 'À faire'],
+        lignes: rayonsOuverts().flatMap((r) => [{ groupe: r.nom }, ...PRODUITS.filter((p) => p.rayon === r.id).map(releve)]),
+        totaux: [['Produits', nombre(enVente().length)], ['Presque finis', nombre(bas.length)]],
       }
     },
   },
@@ -66,6 +66,13 @@ const FEUILLES = {
     },
   },
 }
+// le bon qui part chez le fournisseur : la dernière colonne se remplit à la main, à l'arrivée
+const feuilleCommande = (c) => ({
+  nom: `Bon de commande ${c.n}`,
+  pour: fournisseur(c.f).nom,
+  construire: () => ({ colonnes: ['Produit', 'Quantité', 'Reçu'], lignes: c.lignes.map((l) => [produit(l.id).nom, quantiteEnClair(l), '']), totaux: [['Produits', nombre(c.lignes.length)]] }),
+})
+const A_SIGNALER = ['À commander', 'Pas encore', 'Pas encore confirmé', 'À crédit']
 const dateLongue = (t) => new Date(t).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 const jourDe = (cle) => (cle === 'hier' ? Date.now() - 86400000 : Date.now())
 
@@ -79,9 +86,8 @@ const chargerPdf = () =>
 // la police du PDF ne connaît ni l'espace insécable ni l'apostrophe courbe
 const pourPdf = (texte) => String(texte).replace(/[  ]/g, ' ').replace(/’/g, "'").replace(/−/g, '-')
 
-async function fabriquerPdf(cle, jour) {
+async function fabriquerPdf(f, jour) {
   await chargerPdf()
-  const f = FEUILLES[cle]
   const contenu = f.construire(jour)
   const doc = new window.jspdf.jsPDF({ compress: true, unit: 'mm', format: 'a4', orientation: f.paysage ? 'landscape' : 'portrait' })
   const largeur = doc.internal.pageSize.getWidth()
@@ -94,10 +100,11 @@ async function fabriquerPdf(cle, jour) {
   doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(70, 90, 98).text(pourPdf([lieu(), boutique.tel].filter(Boolean).join(' - ')), 37, 24)
   doc.setFont('helvetica', 'bold').setFontSize(14).setTextColor(20, 36, 43).text(pourPdf(f.nom), largeur - 14, 18, { align: 'right' })
   doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(70, 90, 98).text(pourPdf(dateLongue(jour)), largeur - 14, 24, { align: 'right' })
+  if (f.pour) doc.setFont('helvetica', 'bold').setFontSize(12).setTextColor(20, 36, 43).text(pourPdf(`Pour : ${f.pour}`), 14, 39)
   const options = {
-    startY: 35,
+    startY: f.pour ? 45 : 35,
     head: [contenu.colonnes.map(pourPdf)],
-    body: contenu.lignes.length ? contenu.lignes.map((l) => l.map(pourPdf)) : [[{ content: pourPdf(contenu.vide), colSpan: contenu.colonnes.length, styles: { halign: 'center' } }]],
+    body: contenu.lignes.length ? contenu.lignes.map((l) => l.groupe ? [{ content: pourPdf(l.groupe), colSpan: contenu.colonnes.length, styles: { fontStyle: 'bold', fillColor: [233, 237, 236] } }] : l.map(pourPdf)) : [[{ content: pourPdf(contenu.vide), colSpan: contenu.colonnes.length, styles: { halign: 'center' } }]],
     theme: 'plain',
     margin: { left: 14, right: 14, bottom: 22 },
     styles: { font: 'helvetica', fontSize: 9, cellPadding: { top: 2, bottom: 2, left: 2, right: 2 }, textColor: [20, 36, 43], lineColor: [201, 211, 211], lineWidth: { bottom: 0.2 }, valign: 'top' },
@@ -105,7 +112,7 @@ async function fabriquerPdf(cle, jour) {
     columnStyles: Object.fromEntries((contenu.droite ?? []).map((i) => [i, { halign: 'right' }])),
     didParseCell: (d) => {
       if (d.section === 'head' && contenu.droite?.includes(d.column.index)) d.cell.styles.halign = 'right'
-      if (d.section === 'body' && ['À racheter', 'Pas encore', 'Pas encore confirmé', 'À crédit'].includes(String(d.cell.raw))) d.cell.styles.textColor = [179, 38, 30]
+      if (d.section === 'body' && A_SIGNALER.includes(String(d.cell.raw))) d.cell.styles.textColor = [179, 38, 30]
     },
   }
   if (typeof doc.autoTable === 'function') doc.autoTable(options)

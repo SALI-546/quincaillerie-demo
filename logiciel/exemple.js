@@ -5,7 +5,8 @@ const DROITS = [
   ['bon', 'Faire un bon', 'Écrire ce que prend le client'],
   ['encaisser', 'Prendre l’argent', 'Encaisser et remettre la caisse'],
   ['sortir', 'Sortir la marchandise', 'Donner au client ce qui est payé'],
-  ['recevoir', 'Recevoir un arrivage', 'Faire entrer la marchandise'],
+  ['recevoir', 'Ajouter au stock', 'Quand la marchandise arrive'],
+  ['commander', 'Commander', 'Envoyer la commande au fournisseur'],
   ['quantites', 'Voir le stock', 'Ce qui reste au magasin'],
   ['credit', 'Accorder un crédit', 'Laisser partir sans être payé'],
   ['feuilles', 'Sortir les feuilles PDF', 'Ventes, stock, caisse'],
@@ -13,7 +14,7 @@ const DROITS = [
 ]
 const ROLES = {
   patron: { nom: 'Patron', droits: DROITS.map(([d]) => d) },
-  gerant: { nom: 'Gérant', droits: ['bon', 'encaisser', 'sortir', 'recevoir', 'quantites', 'credit', 'feuilles'] },
+  gerant: { nom: 'Gérant', droits: ['bon', 'encaisser', 'sortir', 'recevoir', 'commander', 'quantites', 'credit', 'feuilles'] },
   secretaire: { nom: 'Secrétaire', droits: ['bon', 'encaisser', 'quantites', 'feuilles'] },
   caisse: { nom: 'Caisse', droits: ['encaisser'] },
   vendeur: { nom: 'Vendeur', droits: ['bon', 'quantites'] },
@@ -26,6 +27,13 @@ const PERSONNES = [
   ['bio', 'Bio', 'vendeur'], ['fatou', 'Fatou', 'vendeur'], ['seraphin', 'Séraphin', 'vendeur'], ['ganiou', 'Ganiou', 'vendeur'], ['prisca', 'Prisca', 'vendeur'],
   ['yacoubou', 'Yacoubou', 'magasinier'], ['paul', 'Paul', 'magasinier'], ['razak', 'Razak', 'magasinier'],
   ['kader', 'Kader', 'livreur'], ['innocent', 'Innocent', 'livreur'], ['orou', 'Orou', 'gardien'],
+]
+
+// des noms neutres : les vrais fournisseurs viendront du patron
+const FOURNISSEURS = [
+  ['f1', 'Fournisseur quincaillerie', ['visserie', 'outils', 'peinture', 'serrurerie']],
+  ['f2', 'Fournisseur eau et électricité', ['plomberie', 'electricite']],
+  ['f3', 'Fournisseur fer et ciment', ['toles', 'ciment']],
 ]
 
 // minutes avant maintenant pour : le bon, la caisse, la sortie (vide : pas encore fait)
@@ -65,7 +73,12 @@ function boutiqueDExemple() {
   }
   const credits = bons.filter((b) => b.mode === 'credit').map((b) => ({ id: `c${b.n}`, nom: b.client, montant: b.montant, paye: 0, t: b.paye[1], par: b.paye[0], n: b.n }))
   credits.push({ id: 'ancien', nom: 'Entreprise Alafia', montant: 310000, paye: 120000, t: hier(10) - 33 * 86400000, par: 'issa', n: 874 })
-  const entrees = [['razak', ilya(75), 'ampoule', 1, 2], ['yacoubou', hier(11), 'peinture', 0, 12]]
+  const entrees = [['razak', ilya(75), 'ampoule', 1, 2], ['yacoubou', hier(11), 'peinture', 0, 12, 31]]
+  // une commande arrivée incomplète, et une encore en route
+  const commandes = [
+    { n: 31, f: 'f1', t: hier(16) - 2 * 86400000, qui: 'issa', lignes: lignes([['peinture', 0, 15]]), recu: { t: hier(11), qui: 'yacoubou', q: [12] } },
+    { n: 32, f: 'f3', t: hier(17), qui: 'issa', lignes: lignes([['fer', 0, 250]]), recu: null },
+  ]
   return {
     jour: new Date().toDateString(),
     personnes: PERSONNES.map(([id, nom, role]) => ({ id, nom, role, droits: [...ROLES[role].droits], actif: role !== 'gardien' })),
@@ -79,9 +92,13 @@ function boutiqueDExemple() {
       { id: 'vh', t: hier(18.2), montant: 369500, de: 'clarisse', vers: 'banque', recu: hier(18.5) },
       { id: 'vj', t: ilya(60), montant: 60000, de: 'clarisse', vers: 'patron', recu: null },
     ],
-    entrees: entrees.map(([qui, t, id, u, q]) => ({ qui, t, id, u, q })),
+    entrees: entrees.map(([qui, t, id, u, q, commande]) => ({ qui, t, id, u, q, commande })),
     divers: [],
+    fournisseurs: FOURNISSEURS.map(([id, nom, rayons]) => ({ id, nom, rayons, tel: '' })),
+    commandes,
+    brouillon: {},
     moi: null,
     suivant: n,
+    commandeSuivante: 33,
   }
 }

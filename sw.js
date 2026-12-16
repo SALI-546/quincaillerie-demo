@@ -1,10 +1,11 @@
 // Le réseau d'abord, la copie gardée ensuite : la démo s'ouvre même sans connexion dans la boutique.
-importScripts('commun/produits.js?v=3')
-const GARDE = 'demo-quincaillerie-v3'
+importScripts('commun/produits.js?v=4')
+const GARDE = 'demo-quincaillerie-v4'
 const FICHIERS = [
-  './', 'site/', 'logiciel/', 'credits.html', 'manifest.webmanifest', 'icone-192.png', 'icone-512.png',
-  'commun/base.css?v=3', 'commun/produits.js?v=3', 'commun/identite.js?v=3', 'site/site.css?v=3', 'site/site.js?v=3',
-  'logiciel/logiciel.css?v=3', 'logiciel/exemple.js?v=3', 'logiciel/feuilles.js?v=3', 'logiciel/logiciel.js?v=3',
+  './', 'site/', 'logiciel/', 'presentation/', 'credits.html', 'manifest.webmanifest', 'icone-192.png', 'icone-512.png',
+  'commun/base.css?v=4', 'commun/produits.js?v=4', 'commun/identite.js?v=4', 'site/site.css?v=4', 'site/site.js?v=4',
+  'logiciel/logiciel.css?v=4', 'logiciel/exemple.js?v=4', 'logiciel/feuilles.js?v=4', 'logiciel/logiciel.js?v=4',
+  'presentation/presentation.css?v=4', 'presentation/presentation.js?v=4',
   'outils/jspdf.umd.min.js', 'outils/jspdf.plugin.autotable.min.js',
   'polices/Barlow-500.woff2', 'polices/Barlow-600.woff2', 'polices/Barlow-700.woff2', 'polices/BarlowCondensed-600.woff2', 'polices/BarlowCondensed-700.woff2',
 ]
