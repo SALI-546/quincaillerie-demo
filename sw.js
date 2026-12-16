@@ -1,11 +1,11 @@
 // Le réseau d'abord, la copie gardée ensuite : la démo s'ouvre même sans connexion dans la boutique.
-importScripts('commun/produits.js?v=4')
-const GARDE = 'demo-quincaillerie-v4'
+importScripts('commun/produits.js?v=5')
+const GARDE = 'demo-quincaillerie-v5'
 const FICHIERS = [
   './', 'site/', 'logiciel/', 'presentation/', 'credits.html', 'manifest.webmanifest', 'icone-192.png', 'icone-512.png',
-  'commun/base.css?v=4', 'commun/produits.js?v=4', 'commun/identite.js?v=4', 'site/site.css?v=4', 'site/site.js?v=4',
-  'logiciel/logiciel.css?v=4', 'logiciel/exemple.js?v=4', 'logiciel/feuilles.js?v=4', 'logiciel/logiciel.js?v=4',
-  'presentation/presentation.css?v=4', 'presentation/presentation.js?v=4',
+  'commun/base.css?v=5', 'commun/produits.js?v=5', 'commun/identite.js?v=5', 'site/site.css?v=5', 'site/site.js?v=5',
+  'logiciel/logiciel.css?v=5', 'logiciel/exemple.js?v=5', 'logiciel/feuilles.js?v=5', 'logiciel/logiciel.js?v=5',
+  'presentation/presentation.css?v=5', 'presentation/presentation.js?v=5',
   'outils/jspdf.umd.min.js', 'outils/jspdf.plugin.autotable.min.js',
   'polices/Barlow-500.woff2', 'polices/Barlow-600.woff2', 'polices/Barlow-700.woff2', 'polices/BarlowCondensed-600.woff2', 'polices/BarlowCondensed-700.woff2',
 ]
@@ -21,7 +21,8 @@ self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((noms) =
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return
   e.respondWith(
-    fetch(e.request)
+    // une page rouverte est toujours la dernière : GitHub la garderait dix minutes dans le navigateur
+    (e.request.mode === 'navigate' ? fetch(e.request, { cache: 'no-cache' }) : fetch(e.request))
       .then((reponse) => {
         const copie = reponse.clone()
         if (reponse.ok) caches.open(GARDE).then((c) => c.put(e.request, copie))
