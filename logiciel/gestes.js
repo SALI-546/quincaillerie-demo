@@ -1,13 +1,13 @@
 // Les gestes : chaque bouton écrit une ligne dans le journal, et l'écran se redessine à partir de là.
-import { $, $$, argent, ecrireNombre, ensemble, esc, majuscule, lireCompte, lireMontant, lireQuantite, nombre, pluriel, sansAccent } from '../commun/outils.js'
+import { $, $$, argent, ecrireNombre, ensemble, esc, majuscule, lireCompte, lireMontant, lireQuantite, nombre, pluriel, propre, sansAccent } from '../commun/outils.js'
 import { GESTES, annoncer, boutique, fermer, icone, lierPonctuation, nomAffiche, ouvrir, photo, whatsapp } from '../commun/identite.js'
-import { articleDe, articlesVendus, combienEnClair, enBase, enMots, enVente, leLa, nomArticle, nomLigne, prixDe, produitDe, unitesDe } from '../commun/produits.js'
+import { articleDe, articlesVendus, combienEnClair, enBase, enMots, enVente, leLa, nomArticle, nomLigne, prixDe, produitDe, produits, unitesDe } from '../commun/produits.js'
 import { choisir, prixEnClair } from '../commun/choisir.js'
 import { reseau, serveur, toutEffacer, unique } from '../commun/memoire.js'
 import { lireListe, reunir } from '../commun/liste.js'
 import { FEUILLES, feuilleBon, feuilleCommande, imprimerBon, jourDe, partagerPdf, sortirPdf, texteBon, texteDevis } from './feuilles.js'
 import { comprendre, donnerFichier, lireTexte } from './importer.js'
-import { USAGES, aussiDemande, carteBon, ecranCourant, ligneCompte, listeComptoir, listePrix, listeStock, monMenu, panneau, resteEnMots, ruban, totalPanier, trajet, ventesTrouvees } from './ecrans.js'
+import { USAGES, aussiDemande, carteBon, choisirPhoto, ecranCourant, ligneCompte, listeComptoir, listePrix, listeStock, monMenu, panneau, resteEnMots, ruban, totalPanier, trajet, ventesTrouvees } from './ecrans.js'
 import {
   dejaDonne,
   DROITS, LIEUX, MOYENS, ROLES, VERS, aCommander, app, boutiqueActive, boutiqueDuLieu, caisseDu, caseDe, creditsOuverts, deuxLieux, etape, fournisseurDe, fournisseurs, journeeDe, libre, lieuParDefaut, lieuxDe, lieuxDuBon, manques, moi, mouvementsDe, nomDe, nomLieu, lieuNu, lieuEnPhrase,
@@ -447,8 +447,8 @@ Object.assign(GESTES, {
     const { grande } = p
     const avant = app.etat.reglages.avant.includes(p.id)
     const champ = (cle, a, nom) => `<label><span>${nom}</span><input data-cle="${cle}" data-article="${esc(a.id)}" inputmode="decimal" autocomplete="off" value="${a[cle] === null ? '' : cle === 'contenance' ? ecrireNombre(a[cle]) : nombre(a[cle])}" ${cle !== 'contenance' && a.exemple && a[cle] !== null ? 'class="exemple"' : ''}></label>`
-    ouvrir(p.nom, `<label class="coche"><input type="checkbox" id="p-vendu" ${p.vendu ? 'checked' : ''}><span>Nous le vendons</span></label><label class="coche"><input type="checkbox" id="p-avant" ${avant ? 'checked' : ''}><span>Le montrer dans « Les plus demandés » du site</span></label>
-      ${articlesVendus(p).some((a) => a.exemple) ? '<p class="doux petit">En gris : prix d’exemple. Écrivez le vôtre à la place.</p>' : ''}<div class="prix-articles">${p.articles.filter((a) => a.vendu).map((a) => `<fieldset><legend>${a.taille || 'Prix'}</legend>${champ('detail', a, `Détail, ${leLa(unitesDe(a)[0])}`)}${grande ? `${champ('contenance', a, `Combien de ${unitesDe({ ...a, contenance: null })[0].pluriel} dans ${/^(botte|boîte|palette)$/.test(grande) ? 'une' : 'un'} ${grande} ?`)}${champ('gros', a, `Gros, ${leLa({ nom: grande })}`)}` : ''}</fieldset>`).join('')}</div><p class="alerte" id="prix-erreur" hidden>Écrivez seulement des chiffres.</p><button class="b or large" data-a="prix-ok">Garder</button>`)
+    ouvrir(p.nom, `${choisirPhoto('photo-produit', { photo: p.photo, bouton: 'Changer la photo' })}${p.ajoute ? `<label class="champ"><span>Son nom</span><input id="p-nom" autocomplete="off" maxlength="50" value="${esc(p.nom)}"></label>` : ''}<label class="coche"><input type="checkbox" id="p-vendu" ${p.vendu ? 'checked' : ''}><span>Nous le vendons</span></label><label class="coche"><input type="checkbox" id="p-avant" ${avant ? 'checked' : ''}><span>Le montrer dans « Les plus demandés » du site</span></label>
+      ${articlesVendus(p).some((a) => a.exemple) ? '<p class="doux petit">En gris : prix d’exemple. Écrivez le vôtre à la place.</p>' : ''}<div class="prix-articles">${p.articles.filter((a) => a.vendu).map((a) => `<fieldset><legend>${a.taille || 'Prix'}</legend>${champ('detail', a, `Détail, ${leLa(unitesDe(a)[0])}`)}${grande ? `${champ('contenance', a, `Combien de ${unitesDe({ ...a, contenance: null })[0].pluriel} dans ${/^(botte|boîte|palette)$/.test(grande) ? 'une' : 'un'} ${grande} ?`)}${champ('gros', a, `Gros, ${leLa({ nom: grande })}`)}` : ''}${a.taille && articlesVendus(p).length > 1 ? `<button class="lien" data-a="enlever-taille" data-id="${esc(a.id)}">Enlever ${esc(a.taille)}</button>` : ''}</fieldset>`).join('')}</div><button class="b large" data-a="ajouter-taille">${icone('plus')}Ajouter une taille</button><p class="alerte" id="prix-erreur" role="alert" hidden></p><button class="b or large" data-a="prix-ok">Garder</button>`)
   },
   async 'prix-ok'() {
     const p = produitDe(local.produit)
@@ -458,20 +458,22 @@ Object.assign(GESTES, {
       const cle = c.dataset.cle
       const texte = c.value.trim()
       const v = !texte ? null : cle === 'contenance' ? lireQuantite(texte) : lireMontant(texte) || NaN
-      if (texte && !v) { $('#prix-erreur').hidden = false; return c.focus() }
+      if (texte && !v) { $('#prix-erreur').textContent = 'Écrivez seulement des chiffres.'; $('#prix-erreur').hidden = false; return c.focus() }
       if (v !== a[cle]) changes.set(a.id, { ...changes.get(a.id), [cle]: v })
     }
     const vendu = $('#p-vendu').checked
+    const nom = propre($('#p-nom')?.value ?? p.nom) || p.nom
+    if (nom !== p.nom && produits.some((x) => x.id !== p.id && sansAccent(x.nom) === sansAccent(nom))) { $('#prix-erreur').textContent = `« ${nom} » est déjà dans la liste.`; $('#prix-erreur').hidden = false; return $('#p-nom').focus() }
     const enAvant = $('#p-avant').checked
     const avant = app.etat.reglages.avant
     fermer()
-    if (vendu !== p.vendu) await noter('produit', { p: p.id, champs: { vendu } })
+    if (vendu !== p.vendu || nom !== p.nom) await noter('produit', { p: p.id, champs: { vendu, nom }, dit: nom !== p.nom ? `A changé le nom ${p.nom} : ${nom}` : `${vendu ? 'A remis' : 'A enlevé'} ${nom} ${vendu ? 'dans' : 'de'} la liste` })
     if (enAvant !== avant.includes(p.id)) await noter('reglage', { cle: 'avant', valeur: enAvant ? [...avant, p.id] : avant.filter((x) => x !== p.id), dit: `${enAvant ? 'A mis' : 'A enlevé'} ${p.nom} ${enAvant ? 'dans' : 'de'} « Les plus demandés »` })
     for (const [a, champs] of changes) {
       // changer un seul des deux prix garde l'autre : il n'est plus un exemple, donc le patron l'a vu
       await noter('article', { a, champs })
     }
-    annoncer(changes.size || vendu !== p.vendu ? `${p.nom} : c’est gardé.` : 'Rien n’a changé.')
+    annoncer(changes.size || vendu !== p.vendu || nom !== p.nom ? `${nom} : c’est gardé.` : 'Rien n’a changé.')
   },
   'choisir-avant'() {
     const avant = new Set(app.etat.reglages.avant)

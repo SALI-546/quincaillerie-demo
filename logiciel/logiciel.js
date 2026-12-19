@@ -5,6 +5,7 @@ import { ouvrirJournal, reseau, serveur } from '../commun/memoire.js'
 import { estDurable, lignesDExemple } from './exemple.js'
 import { ROLES, aCommander, app, moi, rejouer } from './etat.js'
 import { ECRANS, avatar, banniere, choixBoutique, ecranCourant, enAttente, monMenu, resteAEnvoyer } from './ecrans.js'
+import './ajouter.js'
 import { brancher, dessinerListe, dessinerPanier, dessinerVentes } from './gestes.js'
 
 const { local } = app

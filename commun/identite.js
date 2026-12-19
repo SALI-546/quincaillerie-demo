@@ -7,6 +7,7 @@ export const RACINE = new URL('..', import.meta.url).href
 
 const TRACES = {
   loupe: 'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500 21 21',
+  photo: 'M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7',
   plus: 'M12 5v14M5 12h14', moins: 'M5 12h14', fermer: 'M6 6l12 12M18 6 6 18', coche: 'M4 12.500 9.500 18 20 6.500',
   corbeille: 'M4 7h16M9 7V4h6v3M6.500 7l1 14h9l1-14', fleche: 'M5 12h14M13 6l6 6-6 6', retour: 'M19 12H5M11 6l-6 6 6 6',
   panier: 'M3 4h3l2.500 11h10L21 7H7M9.500 20h.01M17 20h.01', lieu: 'M12 21c5-5.500 7-9 7-11.500a7 7 0 0 0-14 0C5 12 7 15.500 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',
@@ -23,8 +24,10 @@ const TRACES = {
   imprimer: 'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z', reglage: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 4.500v5M8 14.500v5', etoile: 'm12 4 2.500 5.200 5.500.8-4 4 1 5.700-5-2.800-5 2.800 1-5.700-4-4 5.500-.8z', question: 'M4 4h16v13H11l-4 4v-4H4zM10 8.500a2 2 0 1 1 2.800 2c-.6.3-.8.600-.8 1.200M12 14h.01', moto: 'M5.500 18a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM18.500 18a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM8 15.500h8L13 7h3M3 10h9',
 }
 export const icone = (nom) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${TRACES[nom]}"/></svg>`
-export const photo = (id, texte = '') => `<img src="${RACINE}photos/petites/${id}.webp" alt="${esc(texte)}" loading="lazy" decoding="async" width="240" height="240">`
-export const grandePhoto = (id, texte = '') => `<img src="${RACINE}photos/${id}.jpg" alt="${esc(texte)}" width="560" height="560">`
+// une photo prise par le patron voyage dans le journal, en « data: »
+const adresse = (id, fichier) => (id.startsWith('data:image/') ? id : `${RACINE}photos/${fichier}`)
+export const photo = (id, texte = '') => `<img src="${adresse(id, `petites/${id}.webp`)}" alt="${esc(texte)}" loading="lazy" decoding="async" width="240" height="240">`
+export const grandePhoto = (id, texte = '') => `<img src="${adresse(id, `${id}.jpg`)}" alt="${esc(texte)}" width="560" height="560">`
 
 export const COULEURS = [
   ['Jaune', '#ffc800', '#14242b'],

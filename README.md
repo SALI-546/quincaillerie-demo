@@ -47,6 +47,12 @@ La demande arrive dans le logiciel. La boutique voit ce qu'elle a en stock, met 
 
 **Payer petit à petit** : chaque somme reçue est notée, avec son reçu et le reste à payer. Après la première somme, les prix ne bougent plus.
 
+## Le patron change sa liste tout seul
+
+Dans « Produits et prix », ou depuis « Réglages » : changer un prix, ajouter un produit (nom, rayon, tailles, photo prise au téléphone), ajouter ou enlever une taille, ne plus vendre un produit. Chaque changement est écrit dans « Qui a fait quoi ».
+
+Seul le patron a ce droit au début. Dans « Équipe », il peut le donner à quelqu'un : « Changer les prix et ajouter des produits ».
+
 ## Le travail sans internet
 
 Le logiciel ne garde pas un état, il garde **un journal** : chaque geste (écrire une vente, recevoir l'argent, donner la marchandise, compter) est une ligne avec un identifiant unique. Le stock, la caisse et les crédits se recalculent en relisant les lignes.

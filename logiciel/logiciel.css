@@ -376,3 +376,8 @@ td { padding: 0.5rem 0.625rem; border-bottom: 1px solid var(--trait); vertical-a
   #ticket td:last-child, #ticket th:last-child { text-align: right; white-space: nowrap; padding-left: 3mm; }
   #ticket tfoot th { font-size: 13pt; border-bottom: 0; }
 }
+.photo-a-choisir { display: flex; align-items: center; gap: 0.875rem; position: relative; }
+.photo-a-choisir img { width: 5.5rem; height: 5.5rem; border-radius: 0.375rem; object-fit: cover; display: block; }
+.photo-a-choisir .b { flex: 1; }
+.photo-a-choisir:focus-within label.b { outline: 3px solid #1667c9; outline-offset: 2px; }
+.prix-articles .lien { grid-column: 1 / -1; order: 4; justify-self: start; font-size: 0.9375rem; color: var(--rouge); }

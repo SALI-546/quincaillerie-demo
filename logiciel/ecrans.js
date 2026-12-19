@@ -25,6 +25,7 @@ const vide = (texte, plus = '') => `<div class="vide"><p>${texte}</p>${plus}</di
 const bouton = (geste, texte, classe = '', data = '') => `<button class="b ${classe}" data-a="${geste}" ${data}>${texte}</button>`
 const boutonNouveau = () => (peut('bon') ? bouton('nouveau-bon', `${icone('plus')}Faire une vente`, 'or') : '')
 const prixBon = (l) => (l.pu === null || l.pu === undefined ? '<span class="manque">prix à mettre</span>' : `<span class="chiffre">${argent(l.pu * l.q)}</span>`)
+export const choisirPhoto = (id, texte) => `<div class="photo-a-choisir"><div id="${id}-vue">${photo(texte.photo)}</div><label class="b" for="${id}">${icone('photo')}${texte.bouton}</label><input class="cache" id="${id}" type="file" accept="image/*"></div>`
 export const ligneMarchandise = (l, plus = '') => `<li>${photo(articleDe(l.a).p.photo)}<span><b>${esc(nomLigne(l))}</b><small>${combienEnClair(l)}</small></span>${plus}</li>`
 
 const station = (titre, fait, attente) => `<li class="${fait ? 'fait' : ''}"><i>${fait ? icone('coche') : ''}</i><b>${titre}</b><span>${fait ? `${esc(nomDe(fait[0]))}<br>${heure(fait[1])}` : attente}</span></li>`
@@ -310,7 +311,7 @@ export const ECRANS = {
   },
 
   prix() {
-    return `${tete('Produits et prix')}<p class="doux">Touchez un produit pour mettre son prix, dire combien il y en a dans un carton, ou l’enlever.</p>
+    return `${tete('Produits et prix', bouton('ajouter-produit', `${icone('plus')}Ajouter un produit`, 'or'))}<p class="doux">Touchez un produit pour changer son prix, sa photo ou ses tailles, ou pour l’enlever.</p>
       <section class="bloc fichier"><h2>Remplir tout d’un coup</h2><p>Prenez le fichier, remplissez-le dans Excel, puis donnez-le au logiciel. Une case vide ne change rien.</p><div class="rang">${bouton('donner-fichier', `${icone('telecharger')}Prendre le fichier à remplir`)}<label class="b or" for="fichier">${icone('page')}Donner le fichier rempli</label><input class="cache" id="fichier" type="file" accept=".csv,text/csv"></div></section>
       ${barreRecherche('recherche', 'Chercher un produit')}<div class="puces" role="group" aria-label="Rayons">${puce('rayon', '', 'Tout', !local.rayon)}${rayonsOuverts().map((r) => puce('rayon', r.id, r.nom, local.rayon === r.id)).join('')}</div><div class="stock" id="liste"></div>`
   },
@@ -325,7 +326,9 @@ export const ECRANS = {
   reglages() {
     const r = app.etat.reglages
     const avant = r.avant.map(produitDe).filter((p) => p?.vendu)
+    const prix = [...app.etat.personnes.values()].filter((p) => p.actif && p.droits.includes('prix')).map((p) => esc(p.nom))
     return `${tete('Réglages')}
+      <section class="bloc carte-reglage"><h2>Les prix et les produits</h2><p>Un prix change, un nouveau produit arrive : vous le faites ici, tout seul, sans nous appeler.</p><p>Peut le faire : <b>${prix.join(', ')}</b>. Les autres ne peuvent pas changer les prix.</p><div class="rang"><a class="b or" href="#prix">Changer les prix</a>${bouton('ajouter-produit', 'Ajouter un produit')}<a class="b" href="#comptes">Donner ce droit à quelqu’un</a></div></section>
       <section class="bloc carte-reglage"><h2>Le site</h2><p>Les plus demandés : ${avant.length ? avant.map((p) => p.nom).join(', ') : 'vous n’avez encore rien choisi. Le site ne met aucun produit en avant.'}</p><div class="rang">${bouton('choisir-avant', 'Choisir les plus demandés')}</div>
         <label class="coche"><input type="checkbox" id="prix-site" ${r.prixSurLeSite ? 'checked' : ''}><span>Montrer les prix sur le site<small>Sinon le site dit « Prix sur WhatsApp ». Un prix d’exemple n’est jamais montré.</small></span></label></section>
       <section class="bloc carte-reglage"><h2>Les boutiques</h2>${boutique.lieux.map((b) => `<p><b>${esc(b.nom)}</b><br>${esc(b.adresse)}<br>${esc(b.heures)}<br>WhatsApp : ${esc(b.tel) || 'à compléter'}</p>`).join('')}${LIEUX().includes('cour') ? `<p class="doux">La cour compte avec : ${esc(nomLieu(REGLAGES.cour.boutique))}. À confirmer.</p>` : ''}<div class="rang"><a class="b" href="../">Changer le nom, le numéro, l’adresse</a></div></section>

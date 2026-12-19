@@ -1,7 +1,7 @@
 // L'état de la boutique se recalcule en relisant toutes les lignes du journal, dans l'ordre.
 import { REGLAGES } from '../commun/reglages.js'
 import { boutique, lieuDe } from '../commun/identite.js'
-import { articleDe, articles, articlesVendus, construireProduits, enBase, enVente, nomLigne, combienEnClair } from '../commun/produits.js'
+import { articleDe, articles, articlesVendus, construireProduits, enBase, enVente, nomLigne, combienEnClair, produitDe } from '../commun/produits.js'
 import { argent, ensemble, memeJour } from '../commun/outils.js'
 
 export const DROITS = [
@@ -14,7 +14,7 @@ export const DROITS = [
   ['quantites', 'Voir le stock', 'Ce qui reste'],
   ['credit', 'Vendre à crédit', 'Le client paiera plus tard'],
   ['feuilles', 'Voir les feuilles du jour', 'Ventes, stock, caisse'],
-  ['prix', 'Changer les prix', 'Et la liste des produits'],
+  ['prix', 'Changer les prix', 'Et ajouter des produits'],
   ['argent', 'Voir tout l’argent', 'Caisse, coffre, banque, crédits'],
 ]
 export const ROLES = {
@@ -132,8 +132,9 @@ const REJOUE = {
   // un fichier rempli peut porter des quantités : elles valent un comptage
   import(etat, l) {
     for (const lieu of LIEUX()) { const lignes = l.d.lignes.filter((x) => x.stock?.[lieu] !== undefined && x.a).map((x) => ({ a: x.a, q: x.stock[lieu] })); if (lignes.length) REJOUE.compte(etat, { ...l, d: { lieu, lignes, muet: true } }) }
-    dire(etat, l, 'page', `A rempli la liste des produits avec un fichier : ${l.d.lignes.length} lignes`, 'tout')
+    dire(etat, l, 'page', l.d.dit ?? `A rempli la liste des produits avec un fichier : ${l.d.lignes.length} lignes`, 'tout')
   },
+  produit(etat, l) { const p = produitDe(l.d.p); if (p) dire(etat, l, 'reglage', l.d.dit ?? `A changé ${p.nom}`, 'tout') },
   article(etat, l) { const a = articleDe(l.d.a); if (a) dire(etat, l, 'reglage', `A changé ${a.p.nom}${a.taille ? `, ${a.taille}` : ''}`, 'tout') },
   envoi(etat, l) { etat.envois.set(l.d.n, { ...l.d, fait: [l.qui, l.t], recu: null }); dire(etat, l, 'echange', `A envoyé de ${lieuNu(l.d.de)} vers ${lieuNu(l.d.vers)} : ${enListe(l.d.lignes)}`, 'tout') },
   'envoi-recu'(etat, l) {

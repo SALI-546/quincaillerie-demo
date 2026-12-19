@@ -8,6 +8,8 @@ export const argent = (n) => `${nombre(Math.round(n))}\u00a0F`
 export const pluriel = (n, un, plusieurs) => `${nombre(n)} ${Math.abs(n) >= 2 ? plusieurs : un}`
 export const sansAccent = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’]/g, "'").toLowerCase()
 export const ensemble = (n) => Math.round(n * 100) / 100
+// < > et " casseraient l'affichage, et le nom d'un produit sert partout
+export const propre = (texte) => texte.replace(/[<>"]/g, '').replace(/&/g, 'et').replace(/\s+/g, ' ').trim()
 export const majuscule = (t) => t.charAt(0).toUpperCase() + t.slice(1)
 export const lireQuantite = (texte) => {
   const n = Number(String(texte).trim().replace(/\s/g, '').replace(',', '.'))
