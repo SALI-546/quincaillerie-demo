@@ -13,11 +13,20 @@ Un site et un logiciel d'exemple pour une quincaillerie à deux boutiques (quart
 | `logiciel/` | Le logiciel : ventes, caisse, stock, livraisons, commandes, crédits, équipe |
 | `presentation/` | Le pitch en 9 pages |
 | `commun/reglages.js` | **Le seul fichier à remplir avec le client** : adresses, numéros, contenances, prix, chiffres des calculs |
-| `commun/catalogue.js` | Les 141 produits et leurs tailles |
+| `commun/catalogue.js` | Les 141 produits et leurs tailles, plus un rayon en option (pneus, batteries, huile, pièces de remorque) |
+| `commun/clients.js` | Les boutiques qui ont déjà leur nom et leur logo |
 | `catalogue-a-remplir.csv` | Le fichier à donner au client : une ligne par taille. Rempli, il se donne au logiciel dans « Produits et prix » |
-| `logos/` | Trois logos en SVG |
+| `logos/` | Trois logos en SVG. `logos/ina-suda/` : le logo de la Société INA SUDA Sarl (`logo.pdf` pour l'imprimeur, `logo-tampon` en une couleur, `photo-de-profil.jpg` pour WhatsApp) |
 | `credits.html` | Auteurs et licences des photos |
 | `essais/` | Les essais automatiques |
+
+## La démo au nom d'un vrai client
+
+`?chez=ina-suda` ouvre la démo avec le nom, le logo, les lieux et les rayons de la Société INA SUDA Sarl. Sans ce mot dans le lien, la démo reste neutre, pour les autres boutiques.
+
+Ses 17 photos sont dans `photos/ina-suda/` et ne se voient que sur son lien. Elles viennent de sa page Facebook, comme les marques et les tailles : il doit tout confirmer. Les autres produits gardent les photos de la démo, en attendant son catalogue.
+
+Les vrais renseignements s'écrivent dans `commun/clients.js`, pas dans `commun/reglages.js`. Après un changement, augmenter `edition`, sinon un téléphone qui a déjà ouvert le lien garde l'ancien. Ce qui manque encore : numéros, heures, adresse de Kandi, position Google Maps.
 
 ## Travailler dessus
 

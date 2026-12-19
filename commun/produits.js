@@ -12,6 +12,19 @@ const pourTaille = (table, valeurs) => {
 }
 const croiser = (dims) => Object.values(dims).reduce((suites, valeurs) => suites.flatMap((s) => valeurs.map((v) => [...s, v])), [[]])
 
+// un client qui a déjà sa liste : ses photos, ses marques, et ses produits en plus, rangés dans leur rayon
+let modeles = CATALOGUE
+export function avecSaListe({ produits: siens = {} }) {
+  const place = (p) => RAYONS.findIndex((r) => r.id === p.rayon)
+  const enPlus = Object.entries(siens).filter(([id]) => !CATALOGUE.some((p) => p.id === id)).map(([id, p]) => ({ id, grande: null, mots: '', dims: null, preciser: null, ...p }))
+  return [...CATALOGUE.map((p) => ({ ...p, ...siens[p.id] })), ...enPlus].sort((x, y) => place(x) - place(y))
+}
+export function prendreSaListe(client) {
+  modeles = avecSaListe(client)
+  for (const r of RAYONS) r.photo = client.rayons?.[r.id] ?? r.photo
+  construireProduits()
+}
+
 export let produits = []
 export let articles = new Map()
 
@@ -31,7 +44,7 @@ function poserArticle(p, valeurs) {
 export function construireProduits(changements = []) {
   articles = new Map()
   const { rayons, saufProduits } = REGLAGES.cour
-  produits = CATALOGUE.map((modele) => {
+  produits = modeles.map((modele) => {
     const p = { ...modele, articles: [], vendu: !REGLAGES.caches.includes(modele.id), cour: rayons.includes(modele.rayon) && !saufProduits.includes(modele.id) }
     for (const valeurs of p.dims ? croiser(p.dims) : [[]]) poserArticle(p, valeurs)
     return p
@@ -82,6 +95,9 @@ export function unitesDe(a) {
   return liste
 }
 const auOuALa = (nom) => `${uniteDe(nom)[2] === 'f' ? 'à la' : 'au'} ${nom}`
+// des marques ne sont pas des tailles : « 7 modèles »
+export const motTaille = (p) => ('Modèle' in (p.dims ?? {}) ? 'modèle' : 'taille')
+export const combienDeTailles = (p) => `${articlesVendus(p).length} ${motTaille(p)}s`
 export const venduPar = (p) => [p.petite, p.grande].filter(Boolean).map(auOuALa).join(' ou ')
 export const leLa = (u) => auOuALa(u.nom)
 export const combienEnClair = (l) => { const u = unitesDe(articleDe(l.a))[l.u] ?? unitesDe(articleDe(l.a))[0]; return pluriel(l.q, u.nom, u.pluriel) }

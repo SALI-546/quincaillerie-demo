@@ -26,7 +26,7 @@ $('#vue').innerHTML = [
   page('Et quand il n’y a plus internet ?',
     'Le réseau coupe, le courant aussi. Si le logiciel s’arrête, tout le monde reprend le cahier, et le cahier se perd.',
     'On continue à vendre. Les ventes et les paiements restent dans le téléphone. Dès que le réseau revient, tout part tout seul, une seule fois.',
-    `<div class="coupure">${icone('coupure')}<p><b>Pas d’internet : 3 ventes à envoyer</b><span>Continuez à travailler. Tout est gardé ici et partira tout seul.</span></p></div><ul class="baisses">${[['A-13', 'Salami, maçon'], ['A-14', 'Client de passage'], ['A-15', 'École Les Étoiles']].map(([n, nom]) => `<li><div class="ligne garde"><b class="chiffre">${n}</b><span><b>${nom}</b><small>Gardé dans ce téléphone</small></span></div></li>`).join('')}</ul>`),
+    `<div class="coupure">${icone('coupure')}<p><b>Pas d’internet : 3 ventes à envoyer</b><span>Continuez à travailler. Tout est gardé ici et partira tout seul.</span></p></div><ul class="baisses">${[['A-13', 'Salami, plombier'], ['A-14', 'Client de passage'], ['A-15', 'École Les Étoiles']].map(([n, nom]) => `<li><div class="ligne garde"><b class="chiffre">${n}</b><span><b>${nom}</b><small>Gardé dans ce téléphone</small></span></div></li>`).join('')}</ul>`),
 
   page(`Là, maintenant, combien d’argent <span class="uni">y a-t-il</span> ${deux ? 'dans chaque boutique' : 'dans la boutique'} ?`,
     'On le sait le soir, en comptant. Et toute la journée, l’argent reste sur place.',

@@ -3,7 +3,7 @@ import { RAYONS } from '../commun/catalogue.js'
 import { REGLAGES } from '../commun/reglages.js'
 import { argent, dateLongue, ecrireNombre, esc, majuscule, heure, jourCourt, memeJour, nombre, pluriel, sansAccent } from '../commun/outils.js'
 import { boutique, enseigne, icone, logo, nomAffiche, photo, rayonsOuverts } from '../commun/identite.js'
-import { articleDe, articlesVendus, chercher, combienEnClair, enBase, enMots, enVente, nomArticle, nomLigne, prixDe, produitDe, produits, unitesDe, venduPar } from '../commun/produits.js'
+import { articleDe, articlesVendus, chercher, combienDeTailles, combienEnClair, enBase, enMots, enVente, motTaille, nomArticle, nomLigne, prixDe, produitDe, produits, unitesDe, venduPar } from '../commun/produits.js'
 import { reseau } from '../commun/memoire.js'
 import { A_SIGNALER, FEUILLES, jourDe } from './feuilles.js'
 import {
@@ -112,7 +112,7 @@ function carteStock(p, garde) {
   const liste = tous.filter((a) => garde(a) && reste(a.id).compte)
   const attente = tous.filter((a) => !reste(a.id).compte).length
   const ligne = (a) => { const { matin, sorti, reste: q } = journeeDe(a.id); return `<button class="voir" data-a="mouvement" data-id="${a.id}"><span>${a.taille ? `<b>${a.taille}</b>` : ''}${ruban(a, q, matin)}<small class="${estBas(a) ? 'manque' : ''}">Il reste ${enMots(a, q)}${estBas(a) ? (enRoute(a.id) ? ', commandé' : ', à commander') : ''}</small>${sorti ? `<small>Sorti aujourd’hui : ${enMots(a, sorti)}</small>` : ''}</span></button>` }
-  return `<article><header>${photo(p.photo)}<h3>${p.nom}</h3></header>${liste.map(ligne).join('')}${attente ? `<p class="petit doux attente">${tous.length === 1 ? 'Pas encore compté' : liste.length ? `${pluriel(attente, 'autre taille', 'autres tailles')} pas encore ${attente > 1 ? 'comptées' : 'comptée'}` : `${pluriel(tous.length, 'taille', 'tailles')}, pas encore ${tous.length > 1 ? 'comptées' : 'comptée'}`}</p>` : ''}</article>`
+  return `<article><header>${photo(p.photo)}<h3>${p.nom}</h3></header>${liste.map(ligne).join('')}${attente ? `<p class="petit doux attente">${tous.length === 1 ? 'Pas encore compté' : liste.length ? `${pluriel(attente, `autre ${motTaille(p)}`, `autres ${motTaille(p)}s`)} à compter` : `${combienDeTailles(p)} à compter`}</p>` : ''}</article>`
 }
 export function listeStock() {
   const f = local.filtreStock
@@ -141,7 +141,7 @@ export function listeComptoir() {
     const seul = articlesVendus(p).length === 1 || choisies.length
     const prix = local.panier.genre === 'bon' && seul ? prixDe(a, 0, local.panier.prix) : null
     const r = reste(a.id, lieuxDe(boutiqueActive()))
-    return `<button data-a="prendre" data-id="${p.id}" data-v="${esc(choisies.join('|'))}">${photo(p.photo)}<b>${p.nom}${choisies.length ? `, ${choisies.join(', ')}` : ''}</b>${prix !== null ? `<small class="chiffre">${argent(prix)} ${unitesDe(a)[0].nom === 'pièce' ? 'la pièce' : `le ${unitesDe(a)[0].nom}`.replace(/^le (barre|feuille|paire|boîte)/, 'la $1')}</small>` : ''}<small class="${seul && estBas(a, lieuxDe(boutiqueActive())) ? 'manque' : ''}">${seul ? (r.compte ? `Il reste ${enMots(a, r.q)}` : 'Pas encore compté') : `${articlesVendus(p).length} tailles`}</small></button>`
+    return `<button data-a="prendre" data-id="${p.id}" data-v="${esc(choisies.join('|'))}">${photo(p.photo)}<b>${p.nom}${choisies.length ? `, ${choisies.join(', ')}` : ''}</b>${prix !== null ? `<small class="chiffre">${argent(prix)} ${unitesDe(a)[0].nom === 'pièce' ? 'la pièce' : `le ${unitesDe(a)[0].nom}`.replace(/^le (barre|feuille|paire|boîte)/, 'la $1')}</small>` : ''}<small class="${seul && estBas(a, lieuxDe(boutiqueActive())) ? 'manque' : ''}">${seul ? (r.compte ? `Il reste ${enMots(a, r.q)}` : 'Pas encore compté') : combienDeTailles(p)}</small></button>`
   }).join('') || `<div class="vide" style="grid-column:1/-1"><p>Aucun produit pour « ${esc(local.texte)} ».</p></div>`) + (trouves.length > montres.length ? `<button class="b" style="grid-column:1/-1" data-a="voir-plus">Voir les ${trouves.length - montres.length} autres</button>` : '')
 }
 export const totalPanier = () => local.panier.lignes.reduce((s, l) => s + (l.pu ?? 0) * l.q, 0)
@@ -340,7 +340,7 @@ export function listePrix() {
   const liste = chercher(produits.filter((p) => !boutique.eteints.includes(p.rayon) && (!local.rayon || p.rayon === local.rayon)), local.texte).map((x) => x.p)
   const montres = liste.slice(0, local.combien)
   const dit = (p) => { const avec = p.articles.filter((a) => a.vendu && a.detail !== null); const vrais = avec.filter((a) => !a.exemple); return !p.vendu ? '<span class="manque">Vous ne le vendez pas</span>' : vrais.length ? pluriel(vrais.length, 'prix mis', 'prix mis') : avec.length ? 'Prix d’exemple' : 'Pas de prix' }
-  return (montres.map((p) => `<article><button class="voir avec-photo" data-a="prix-produit" data-id="${p.id}">${photo(p.photo)}<span><b>${p.nom}</b><small>${dit(p)}</small><small>Vendu ${venduPar(p)}${articlesVendus(p).length > 1 ? `, ${articlesVendus(p).length} tailles` : ''}</small></span></button></article>`).join('') || vide(`Aucun produit pour « ${esc(local.texte)} ».`)) + (liste.length > montres.length ? `<button class="b" data-a="voir-plus">Voir les ${liste.length - montres.length} autres produits</button>` : '')
+  return (montres.map((p) => `<article><button class="voir avec-photo" data-a="prix-produit" data-id="${p.id}">${photo(p.photo)}<span><b>${p.nom}</b><small>${dit(p)}</small><small>Vendu ${venduPar(p)}${articlesVendus(p).length > 1 ? `, ${combienDeTailles(p)}` : ''}</small></span></button></article>`).join('') || vide(`Aucun produit pour « ${esc(local.texte)} ».`)) + (liste.length > montres.length ? `<button class="b" data-a="voir-plus">Voir les ${liste.length - montres.length} autres produits</button>` : '')
 }
 export function ligneCompte(a) {
   const c = caseDe(local.lieu, a.id)

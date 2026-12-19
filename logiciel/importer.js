@@ -1,8 +1,9 @@
 // Le fichier rempli par le patron (Excel, enregistré en CSV) devient la liste, les prix et le stock du logiciel.
 import { RAYONS, UNITES } from '../commun/catalogue.js'
-import { idArticle, produits } from '../commun/produits.js'
+import { idArticle, produits, rayonDe } from '../commun/produits.js'
 import { ecrireNombre, lireCompte, lireMontant, lireQuantite, sansAccent, telecharger } from '../commun/outils.js'
 import { REGLAGES } from '../commun/reglages.js'
+import { boutique, lieuDe } from '../commun/identite.js'
 import { LIEUX, app, caseDe } from './etat.js'
 
 const net = (t) => sansAccent(String(t ?? '')).replace(/\s+/g, ' ').trim()
@@ -30,10 +31,13 @@ export function lireTableau(texte) {
 const lirePrix = (t) => lireMontant(t.replace(/[.,]\d{1,2}(?=\D*$)/, '')) || null
 const COLONNES = { rayon: /^rayon/, produit: /^produit/, taille: /^(taille|variante)/, petite: /detail par/, grande: /gros par/, contenance: /combien/, detail: /prix.*detail/, gros: /prix.*gros/, gas: /stock.*ga[hs]/, kandi: /stock.*kandi/, cour: /stock.*cour/, vendu: /vend ?\?/ }
 
+const nomCourt = (lieu) => lieuDe(lieu)?.nom.replace(/^quartier /i, '') ?? { gas: 'Gah', kandi: 'Kandi' }[lieu]
+
 // rend ce qui sera changé, et tout ce qui n'a pas été compris : rien n'est deviné en silence
 export function comprendre(texte) {
   const [tete, ...corps] = lireTableau(texte)
   const ou = Object.fromEntries(Object.entries(COLONNES).map(([cle, motif]) => [cle, tete.findIndex((t) => motif.test(net(t)))]))
+  for (const lieu of ['gas', 'kandi']) if (ou[lieu] < 0) ou[lieu] = tete.findIndex((t) => net(t).startsWith(`stock ${net(nomCourt(lieu))} (`))
   if (ou.produit < 0) return { lignes: [], erreurs: ['Ce fichier n’a pas de colonne « Produit ». Prenez le fichier à remplir donné par le logiciel.'], lues: 0, bilan: {} }
   const parTaille = ou.taille >= 0 && /^taille/.test(net(tete[ou.taille]))
   const lignes = []
@@ -92,15 +96,15 @@ export function comprendre(texte) {
   return { lignes, erreurs, lues, bilan }
 }
 
-const ENTETE = ['Rayon', 'Produit', 'Taille', 'Vendu au détail par', 'Vendu en gros par', 'Combien dans 1 unité de gros', 'Prix détail (F)', 'Prix gros (F)', 'Stock Gah (au détail)', 'Stock Kandi (au détail)', 'Stock cour (au détail)', 'On le vend ? (oui/non)']
+const entete = () => ['Rayon', 'Produit', 'Taille', 'Vendu au détail par', 'Vendu en gros par', 'Combien dans 1 unité de gros', 'Prix détail (F)', 'Prix gros (F)', ...['gas', 'kandi'].map((lieu) => `Stock ${nomCourt(lieu)} (au détail)`), 'Stock cour (au détail)', 'On le vend ? (oui/non)']
 const cellule = (x) => { const t = typeof x === 'number' ? ecrireNombre(x) : String(x ?? ''); return /[;"\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t }
 // une ligne par taille ; ce qui n'est qu'un exemple reste vide, pour que le patron mette ses vrais chiffres
 export function fichierARemplir(avecStock = false) {
-  const ordre = [...produits].sort((x, y) => RAYONS.findIndex((r) => r.id === x.rayon) - RAYONS.findIndex((r) => r.id === y.rayon))
+  const ordre = produits.filter((p) => !rayonDe(p.rayon).option || !boutique.eteints.includes(p.rayon)).sort((x, y) => RAYONS.findIndex((r) => r.id === x.rayon) - RAYONS.findIndex((r) => r.id === y.rayon))
   const stock = (lieu, a) => { const c = avecStock && LIEUX().includes(lieu) ? caseDe(lieu, a.id) : null; return c?.compte ? c.q : '' }
   const lignes = ordre.flatMap((p) => p.articles.filter((a) => p.articles.length === 1 || a.valeurs.length).map((a) => [
     RAYONS.find((r) => r.id === p.rayon).nom, p.nom, a.valeurs.join(' / '), p.petite, p.grande ?? '', a.contenanceSure ? a.contenance : '', a.exemple ? '' : a.detail, a.exemple ? '' : a.gros, stock('gas', a), stock('kandi', a), stock('cour', a), (a.vendu && p.vendu) || REGLAGES.caches.includes(p.id) ? '' : 'non',
   ]))
-  return `\ufeff${[ENTETE, ...lignes].map((l) => l.map(cellule).join(';')).join('\r\n')}\r\n`
+  return `\ufeff${[entete(), ...lignes].map((l) => l.map(cellule).join(';')).join('\r\n')}\r\n`
 }
 export const donnerFichier = () => telecharger(new Blob([fichierARemplir(app.etat.reglages.exemples === false)], { type: 'text/csv;charset=utf-8' }), 'catalogue-a-remplir.csv')

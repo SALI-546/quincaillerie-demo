@@ -1,4 +1,4 @@
-// Le catalogue de départ : 14 rayons et 141 produits, sans prix ni quantité. Les contenances et les prix sont dans reglages.js.
+// Le catalogue de départ : 14 rayons et 141 produits, plus un rayon en option, sans prix ni quantité. Les contenances et les prix sont dans reglages.js.
 export const RAYONS = [
   ['fer', 'Fer et acier', 'fer', 'fer-barres'],
   ['toiture', 'Tôles et toiture', 'tôles', 'tole-bac'],
@@ -14,7 +14,9 @@ export const RAYONS = [
   ['machines', 'Outils électriques', 'machines', 'perceuse'],
   ['protection', 'Protection et sécurité', 'protection', 'gants'],
   ['divers', 'Divers', 'grillage', 'grillage'],
-].map(([id, nom, mot, photo]) => ({ id, nom, mot, photo }))
+  // en option : toutes les quincailleries n'en vendent pas
+  ['auto', 'Pneus et pièces de camion', 'pneus', 'pneu', true],
+].map(([id, nom, mot, photo, option = false]) => ({ id, nom, mot, photo, option }))
 
 // au singulier, au pluriel, et « f » quand on dit « à la »
 export const UNITES = {
@@ -198,6 +200,12 @@ const LISTE = {
     ['colle', 'Colle (néoprène, bois, époxy)', 'Pour le bois, le cuir et le fer.', 'colle-bois', 'pot', 'carton', 'Quelle contenance ?'],
     ['echelles', 'Échelles', 'Pour monter sur le toit.', 'echelle', 'pièce', null, 'Quelle hauteur ?'],
     ['sangles', 'Sangles et tendeurs', 'Pour attacher un chargement.', 'sangle', 'pièce', 'paquet', 'Quelle longueur ?'],
+  ],
+  auto: [
+    ['pneus', 'Pneus de camion', 'Regardez la taille écrite sur le côté du pneu.', 'pneu', 'pièce', null, 'Quelle taille ? (écrite sur le pneu)', 'roue voiture'],
+    ['batteries', 'Batteries', 'Pour démarrer le camion ou la voiture.', 'batterie', 'pièce', null, 'Combien d’ampères ?', 'accu voiture camion'],
+    ['huile-moteur', 'Huile à moteur', 'Pour la vidange du moteur.', 'huile-moteur', 'bidon', null, 'Quelle huile et combien de litres ?', 'vidange lubrifiant voiture camion moto'],
+    ['pieces-remorque', 'Pièces de remorque (lames, balanciers, supports)', 'Pour la suspension du camion et de la remorque.', 'lame', 'pièce', null, 'Quelle pièce ? Envoyez une photo si vous pouvez.', 'suspension ressort camion'],
   ],
 }
 

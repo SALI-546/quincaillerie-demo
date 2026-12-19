@@ -25,6 +25,7 @@ export async function entrer(page, qui, appareil = 'A') {
 }
 export const aller = async (page, ecran) => { await page.evaluate((e) => { location.hash = `#${e}` }, ecran); await page.waitForTimeout(80) }
 export const geste = (page, nom, id) => page.locator(`[data-a="${nom}"]${id ? `[data-id="${id}"]` : ''}:visible`).first()
+export const dernierMessage = (page) => page.evaluate(() => decodeURIComponent(window.messages.at(-1) ?? ''))
 export const stock = (page, lieu, a) => page.evaluate(async ([l, x]) => (await import('/logiciel/etat.js')).caseDe(l, x).q, [lieu, a])
 export const unBon = (page, n) => page.evaluate(async (x) => { const b = (await import('/logiciel/etat.js')).unBon(x); return b && JSON.parse(JSON.stringify(b)) }, n)
 export const lignesDuServeur = (page, type) => page.evaluate(async (t) => (await (await import('/commun/memoire.js')).serveur.depuis(0, true)).lignes.filter((l) => l.type === t && !l.id.startsWith('EX-')), type)

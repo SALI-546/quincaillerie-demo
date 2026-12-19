@@ -1,6 +1,8 @@
 // Le nom, le logo, la couleur et les boutiques : partagés par le site et le logiciel, gardés dans ce navigateur.
 import { REGLAGES } from './reglages.js'
 import { RAYONS } from './catalogue.js'
+import { CLIENTS } from './clients.js'
+import { prendreSaListe } from './produits.js'
 import { $, esc, garder, lireGarde, sansAccent } from './outils.js'
 
 export const RACINE = new URL('..', import.meta.url).href
@@ -40,12 +42,27 @@ export const LOGOS = ['L’écrou', 'Le toit', 'Les fers']
 
 const CLE_BOUTIQUE = 'demo-boutique-v6'
 const deuxBoutiques = () => REGLAGES.boutiques.map((b) => ({ ...b }))
-const boutiqueVide = () => ({ nom: '', livre: true, logo: 0, couleur: 0, eteints: [], lieux: deuxBoutiques() })
-export const boutique = { ...boutiqueVide(), ...lireGarde(CLE_BOUTIQUE, {}) }
+// un rayon « en option » est fermé tant que le patron ne l'ouvre pas
+const OPTIONS = RAYONS.filter((r) => r.option).map((r) => r.id)
+const boutiqueVide = () => ({ chez: null, nom: '', livre: true, logo: 0, couleur: 0, eteints: [...OPTIONS], options: OPTIONS, lieux: deuxBoutiques() })
+const gardee = lireGarde(CLE_BOUTIQUE, {})
+export const boutique = { ...boutiqueVide(), ...gardee }
+// un téléphone qui a déjà ouvert la démo ne connaît pas les rayons ajoutés depuis
+if (gardee.eteints) Object.assign(boutique, { eteints: [...new Set([...gardee.eteints, ...OPTIONS.filter((id) => !gardee.options?.includes(id))])], options: OPTIONS })
 export const garderBoutique = () => garder(CLE_BOUTIQUE, boutique)
+
+// la boutique telle que nous l'avons préparée, avant que le patron y touche
+function boutiquePreparee(chez) {
+  const { edition, nom, couleur, options, lieux } = CLIENTS[chez]
+  return { ...boutiqueVide(), chez, edition, nom, couleur, logo: LOGOS.length, eteints: OPTIONS.filter((id) => !options.includes(id)), lieux: lieux.map((l) => ({ ...l })) }
+}
+export const modeleDeLieu = (i) => (CLIENTS[boutique.chez]?.lieux ?? REGLAGES.boutiques)[i]
 
 // un lien préparé porte déjà le nom de la boutique
 const lien = new URLSearchParams(location.search)
+const chez = Object.hasOwn(CLIENTS, lien.get('chez') ?? '') ? lien.get('chez') : null
+// rouvrir le même lien ne défait pas ce que le patron a changé
+if (chez && (boutique.chez !== chez || boutique.edition !== CLIENTS[chez].edition)) Object.assign(boutique, boutiquePreparee(chez))
 if (lien.has('nom')) {
   const entier = (cle, max) => Math.min(max, Math.max(0, Number(lien.get(cle)) || 0))
   const mot = (cle, taille) => (lien.get(cle) ?? '').slice(0, taille)
@@ -55,15 +72,23 @@ if (lien.has('nom')) {
   const lieux = lien.has('b1')
     ? [[premiere, '1'], [seconde, '2']].filter(([, n]) => lien.get(`b${n}`)).map(([b, n]) => ({ ...b, nom: mot(`b${n}`, 40), tel: tel(`t${n}`), adresse: mot(`a${n}`, 80) || b.adresse, heures: mot(`h${n}`, 60) || b.heures, carte: mot(`c${n}`, 120) || `${mot(`b${n}`, 40)}, Bénin` }))
     : [{ ...premiere, nom: [mot('quartier', 40).trim(), 'Parakou'].filter(Boolean).join(', '), tel: tel('tel'), heures: mot('heures', 60) || premiere.heures, carte: [mot('quartier', 40).trim(), 'Parakou, Bénin'].filter(Boolean).join(', ') }]
+  const rayons = (cle) => (lien.get(cle) ?? '').split('.').filter((id) => RAYONS.some((r) => r.id === id))
+  const [sans, avec] = [rayons('sans'), rayons('avec')]
   Object.assign(boutique, {
-    nom: mot('nom', 60), livre: lien.get('livre') !== '0', logo: entier('logo', LOGOS.length - 1), couleur: entier('couleur', COULEURS.length - 1),
-    eteints: (lien.get('sans') ?? '').split('.').filter((id) => RAYONS.some((r) => r.id === id)), lieux,
+    chez, nom: mot('nom', 60), livre: lien.get('livre') !== '0', logo: entier('logo', LOGOS.length - (chez ? 0 : 1)), couleur: entier('couleur', COULEURS.length - 1),
+    eteints: [...new Set([...sans, ...OPTIONS.filter((id) => !avec.includes(id))])], lieux,
   })
+}
+if (chez || lien.has('nom')) {
   garderBoutique()
   history.replaceState(null, '', location.pathname + location.hash)
 }
+if (CLIENTS[boutique.chez]) prendreSaListe(CLIENTS[boutique.chez])
+
+const pareil = (a, b) => Object.keys(b).every((cle) => JSON.stringify(a[cle]) === JSON.stringify(b[cle]))
 export function lienVers(dossier) {
-  const q = { nom: boutique.nom.trim() || 'Votre quincaillerie', livre: boutique.livre ? '1' : '0', logo: boutique.logo, couleur: boutique.couleur, sans: boutique.eteints.join('.') }
+  if (boutique.chez && pareil(boutique, boutiquePreparee(boutique.chez))) return `${RACINE}${dossier}?chez=${boutique.chez}`
+  const q = { ...(boutique.chez ? { chez: boutique.chez } : {}), nom: boutique.nom.trim() || 'Votre quincaillerie', livre: boutique.livre ? '1' : '0', logo: boutique.logo, couleur: boutique.couleur, sans: boutique.eteints.join('.'), avec: OPTIONS.filter((id) => !boutique.eteints.includes(id)).join('.') }
   boutique.lieux.forEach((b, i) => Object.assign(q, { [`b${i + 1}`]: b.nom, [`t${i + 1}`]: b.tel, [`a${i + 1}`]: b.adresse, [`h${i + 1}`]: b.heures, [`c${i + 1}`]: b.carte }))
   return `${RACINE}${dossier}?${new URLSearchParams(q)}`
 }
@@ -85,7 +110,7 @@ function initiales(nom) {
 }
 // la lettre rétrécit quand le nom s'allonge, et un mot ne se coupe jamais en deux (--mot sert au calcul en CSS)
 export function tailleNom(nom, grand, petit) {
-  const plusLong = Math.max(...nom.split(/\s+/).map((mot) => mot.length))
+  const plusLong = Math.max(...nom.split(/[^\S\u00a0]+/).map((mot) => mot.length))
   const taille = Math.max(petit, Math.min(grand, (grand * 20) / Math.max(nom.length, 20), (grand * 10.5) / Math.max(plusLong, 10.5)))
   return `--t:${taille.toFixed(2)}rem;--mot:${Math.max(plusLong, 6)}`
 }
@@ -93,9 +118,11 @@ export function tailleNom(nom, grand, petit) {
 const ENCRE = '#14242b'
 const lettres = (texte, x, y, taille, couleur) =>
   `<text x="${x}" y="${y}" text-anchor="middle" font-family="'Barlow Condensed',sans-serif" font-weight="700" font-size="${texte.length > 1 ? taille : taille * 1.15}" fill="${couleur}">${esc(texte)}</text>`
+const sonVraiLogo = (modele = boutique.logo) => (modele === LOGOS.length ? CLIENTS[boutique.chez] : null)
 const HEXAGONE = 'M62 4 111 32v56l-49 28-49-28V32z'
 // trois marques dans le même panneau à six côtés : l'écrou, le toit en tôle ondulée, la botte de fers vue du bout
 export function dessinLogo(modele, nom, fond) {
+  if (sonVraiLogo(modele)) return sonVraiLogo(modele).dessin(false, true)
   const ini = initiales(nom)
   const panneau = `<path d="${HEXAGONE}" fill="${fond}" stroke="${ENCRE}" stroke-width="5" stroke-linejoin="round"/>`
   if (modele === 1) {
@@ -109,7 +136,7 @@ export function dessinLogo(modele, nom, fond) {
   return `${panneau}<circle cx="62" cy="60" r="35" fill="#fff" stroke="${ENCRE}" stroke-width="4"/>${lettres(ini, 62, 76, 46, ENCRE)}`
 }
 // posé sur sa propre couleur, le panneau disparaîtrait : il devient blanc
-export const logo = (modele = boutique.logo, surMarque = false) => `<svg viewBox="0 0 124 120" aria-hidden="true">${dessinLogo(modele, nomAffiche(), surMarque ? '#ffffff' : COULEURS[boutique.couleur][1])}</svg>`
+export const logo = (modele = boutique.logo, surMarque = false) => `<svg viewBox="0 0 124 120" aria-hidden="true">${surMarque && sonVraiLogo(modele) ? sonVraiLogo(modele).dessin(true, true) : dessinLogo(modele, nomAffiche(), surMarque ? '#ffffff' : COULEURS[boutique.couleur][1])}</svg>`
 export const enseigne = (dessous) => `<div class="enseigne">${logo(undefined, true)}<div><strong style="${tailleNom(nomAffiche(), 2.75, 1.375)}">${esc(lier(nomAffiche()))}</strong><em>${esc(dessous)}</em></div></div>`
 
 function couperEnLignes(texte, largeur) {
@@ -125,11 +152,13 @@ function couperEnLignes(texte, largeur) {
 export async function logoEnImage(avecNom, cote = 1200) {
   const police = await fetch(`${RACINE}polices/BarlowCondensed-700.woff2`).then((r) => r.arrayBuffer())
   const code = btoa(Array.from(new Uint8Array(police), (o) => String.fromCharCode(o)).join(''))
-  const dessin = dessinLogo(boutique.logo, nomAffiche(), COULEURS[boutique.couleur][1])
-  const lignes = couperEnLignes(nomAffiche().toUpperCase(), 18)
+  const client = sonVraiLogo()
+  const dessin = client ? client.rond() : dessinLogo(boutique.logo, nomAffiche(), COULEURS[boutique.couleur][1])
+  // son vrai logo porte déjà le nom
+  const lignes = client ? [] : couperEnLignes(nomAffiche().toUpperCase(), 18)
   const corps = lignes.length > 2 ? 12 : 14
   const texte = lignes.map((l, i) => `<text x="100" y="${163 + i * corps * 1.05}" text-anchor="middle" font-family="'Barlow Condensed'" font-weight="700" font-size="${corps}" fill="${ENCRE}">${esc(l)}</text>`).join('')
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${avecNom ? '0 0 200 200' : '0 0 124 120'}" width="${cote}" height="${cote}"><defs><style>@font-face{font-family:'Barlow Condensed';font-weight:700;src:url(data:font/woff2;base64,${code})}</style></defs>${avecNom ? `<rect width="200" height="200" fill="#fff"/><g transform="translate(38 24)">${dessin}</g>${texte}` : dessin}</svg>`
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${avecNom ? '0 0 200 200' : '0 0 124 120'}" width="${cote}" height="${cote}"><defs><style>@font-face{font-family:'Barlow Condensed';font-weight:700;src:url(data:font/woff2;base64,${code})}</style></defs>${avecNom ? `<rect width="200" height="200" fill="#fff"/><g transform="${client ? 'translate(7 10) scale(1.5)' : 'translate(38 24)'}">${dessin}</g>${texte}` : dessin}</svg>`
   const image = new Image()
   image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
   await image.decode()

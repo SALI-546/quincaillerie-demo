@@ -1,7 +1,6 @@
-import { aller, entrer, expect, geste, lignesDuServeur, test } from './aides.js'
+import { aller, dernierMessage, entrer, expect, geste, lignesDuServeur, test } from './aides.js'
 
 const chercherSurLeSite = async (page, texte) => { await aller(page, 'accueil'); await page.fill('#recherche', texte); return page.locator('#trouves') }
-const dernierMessage = (page) => page.evaluate(() => decodeURIComponent(window.messages.at(-1) ?? ''))
 
 test('la recherche comprend les mots du chantier', async ({ page }) => {
   await page.goto('/site/')

@@ -1,7 +1,7 @@
 // Les gestes : chaque bouton écrit une ligne dans le journal, et l'écran se redessine à partir de là.
 import { $, $$, argent, ecrireNombre, ensemble, esc, majuscule, lireCompte, lireMontant, lireQuantite, nombre, pluriel, propre, sansAccent } from '../commun/outils.js'
 import { GESTES, annoncer, boutique, fermer, icone, lierPonctuation, nomAffiche, ouvrir, photo, whatsapp } from '../commun/identite.js'
-import { articleDe, articlesVendus, combienEnClair, enBase, enMots, enVente, leLa, nomArticle, nomLigne, prixDe, produitDe, produits, unitesDe } from '../commun/produits.js'
+import { articleDe, articlesVendus, combienDeTailles, combienEnClair, enBase, enMots, enVente, leLa, nomArticle, nomLigne, prixDe, produitDe, produits, unitesDe } from '../commun/produits.js'
 import { choisir, prixEnClair } from '../commun/choisir.js'
 import { reseau, serveur, toutEffacer, unique } from '../commun/memoire.js'
 import { lireListe, reunir } from '../commun/liste.js'
@@ -364,7 +364,7 @@ Object.assign(GESTES, {
   'moins-un': (d) => changerCommande(d.id, -1),
   'plus-un': (d) => changerCommande(d.id, 1),
   'autre-produit'() {
-    ouvrir('Commander un autre produit', `<div class="recherche">${icone('loupe')}<label class="cache" for="chercher-produit">Chercher un produit</label><input id="chercher-produit" type="search" autocomplete="off" placeholder="Câble, pointe, robinet…"></div><ul class="choisir">${enVente(boutique.eteints).map((p) => `<li data-nom="${esc(sansAccent(`${p.nom} ${p.mots}`))}"><button data-a="commander-produit" data-id="${p.id}">${photo(p.photo)}<span><b>${p.nom}</b><small>${articlesVendus(p).length > 1 ? `${articlesVendus(p).length} tailles` : `Il reste ${resteEnMots(articlesVendus(p)[0], lieuxDe(boutiqueActive()))}`}</small></span>${icone('plus')}</button></li>`).join('')}</ul>`)
+    ouvrir('Commander un autre produit', `<div class="recherche">${icone('loupe')}<label class="cache" for="chercher-produit">Chercher un produit</label><input id="chercher-produit" type="search" autocomplete="off" placeholder="Câble, pointe, robinet…"></div><ul class="choisir">${enVente(boutique.eteints).map((p) => `<li data-nom="${esc(sansAccent(`${p.nom} ${p.mots}`))}"><button data-a="commander-produit" data-id="${p.id}">${photo(p.photo)}<span><b>${p.nom}</b><small>${articlesVendus(p).length > 1 ? combienDeTailles(p) : `Il reste ${resteEnMots(articlesVendus(p)[0], lieuxDe(boutiqueActive()))}`}</small></span>${icone('plus')}</button></li>`).join('')}</ul>`)
   },
   'commander-produit': (d) => choisir({ p: produitDe(d.id), u: 1, bouton: 'Mettre dans la commande', sansTaille: true, effet: (a) => `<p class="doux petit">Il reste ${resteEnMots(a, lieuxDe(boutiqueActive()))}${enRoute(a.id) ? ', déjà commandé' : ''}</p>`,
     async geste(l) { const a = articleDe(l.a); fermer(); await noter('brouillon', { boutique: boutiqueActive(), a: l.a, q: Math.max(1, Math.ceil(enBase(l) / (a.contenance ?? 1))) }) } }),

@@ -2,7 +2,7 @@
 import { $, argent, dateLongue, ecrireNombre, esc, garder, lireGarde, lireQuantite, majuscule, pluriel } from '../commun/outils.js'
 import { REGLAGES } from '../commun/reglages.js'
 import { GESTES, aCompleter, annoncer, boutique, enseigne, fermer, habiller, icone, lienCarte, lieuDe, lier, lierPonctuation, logo, nomAffiche, nomsDesLieux, numero, ouvrir, photo, rayonsOuverts, whatsapp } from '../commun/identite.js'
-import { articleDe, articlesVendus, chercher, combienEnClair, construireProduits, enVente, leLa, motDemande, nomLigne, prixDe, produitDe, unitesDe, venduPar } from '../commun/produits.js'
+import { articleDe, articlesVendus, chercher, combienDeTailles, combienEnClair, construireProduits, enVente, leLa, motDemande, nomLigne, prixDe, produitDe, unitesDe, venduPar } from '../commun/produits.js'
 import { choisir, prixEnClair, totalLigne } from '../commun/choisir.js'
 import { CALCULS, calculsOuverts, enPaquets } from '../commun/calculs.js'
 import { lireListe, reunir } from '../commun/liste.js'
@@ -51,7 +51,7 @@ const boutonsRayons = () => `<div class="rayons">${rayonsOuverts().map((r) => `<
 const carteProduit = ({ p, choisies }) => {
   const dedans = liste.some((l) => articleDe(l.a).p === p)
   const tailles = articlesVendus(p).length
-  return `<article class="produit"><button data-a="voir" data-id="${p.id}" data-v="${esc(choisies.join('|'))}">${photo(p.photo)}<span class="dit"><b>${p.nom}${choisies.length ? `, ${choisies.join(', ')}` : ''}</b><small>${tailles > 1 && !choisies.length ? `${tailles} tailles` : `Vendu ${venduPar(p)}`}</small><small class="prix">${phrasePrix(p)}</small></span><span class="faux-bouton ${dedans ? 'dans-liste' : ''}">${dedans ? `${icone('coche')}Dans ma liste` : 'Choisir'}</span></button></article>`
+  return `<article class="produit"><button data-a="voir" data-id="${p.id}" data-v="${esc(choisies.join('|'))}">${photo(p.photo)}<span class="dit"><b>${p.nom}${choisies.length ? `, ${choisies.join(', ')}` : ''}</b><small>${tailles > 1 && !choisies.length ? combienDeTailles(p) : `Vendu ${venduPar(p)}`}</small><small class="prix">${phrasePrix(p)}</small></span><span class="faux-bouton ${dedans ? 'dans-liste' : ''}">${dedans ? `${icone('coche')}Dans ma liste` : 'Choisir'}</span></button></article>`
 }
 const blocCalculs = (titre) => { const l = calculsOuverts(boutique.eteints); return l.length ? `<section class="bloc"><h2>${titre}</h2><p class="doux">Choisissez un travail et donnez les mesures. Faites-en plusieurs : tout va dans la même liste.</p><div class="calculs clairs">${l.map(([id, c]) => `<a href="#calculer/${id}">${icone(c.icone)}<b>${c.nom}</b><span>${c.dit}</span></a>`).join('')}</div></section>` : '' }
 const tuile = (attributs, ic, nom, dit, balise = 'a') => `<${balise} ${attributs}>${icone(ic)}<b>${nom}</b><span>${dit}</span></${balise}>`

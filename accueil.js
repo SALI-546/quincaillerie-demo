@@ -1,8 +1,7 @@
 // La première page : on écrit le nom de la boutique, et tout se met à son nom.
 import { $, $$, esc, nomDeFichier, telecharger } from './commun/outils.js'
-import { REGLAGES } from './commun/reglages.js'
 import { RAYONS } from './commun/catalogue.js'
-import { COULEURS, GESTES, LOGOS, aCompleter, annoncer, boutique as b, enseigne, fermer, garderBoutique, habiller, icone, lienCarte, lienVers, lierPonctuation, logo, logoEnImage, nomAffiche, nomsDesLieux, ouvrir, photo, rayonsOuverts, whatsapp } from './commun/identite.js'
+import { COULEURS, GESTES, LOGOS, aCompleter, annoncer, boutique as b, enseigne, fermer, garderBoutique, habiller, icone, lienCarte, lienVers, lierPonctuation, logo, logoEnImage, modeleDeLieu, nomAffiche, nomsDesLieux, ouvrir, photo, rayonsOuverts, whatsapp } from './commun/identite.js'
 import { toutEffacer } from './commun/memoire.js'
 
 const presser = (geste, id) => $$(`[data-a="${geste}"]`).forEach((x) => x.setAttribute('aria-pressed', x.dataset.id === id))
@@ -25,7 +24,7 @@ $('#vue').innerHTML = `<div class="tout"><div>
     <a class="porte basse" href="presentation/"><b>La présentation ${icone('fleche')}</b><span>Ce que ça change pour votre boutique, en 9 pages</span></a>
     <a class="porte" href="site/">${photo('fond')}<b>Votre site ${icone('fleche')}</b><span>Ce que voient vos clients</span></a>
     <a class="porte" href="logiciel/">${photo('metre')}<b>Votre logiciel ${icone('fleche')}</b><span>Ce que vous et votre équipe utilisez</span></a></section>
-  <section class="bloc"><h2>Que vendez-vous ?</h2><p class="doux">Touchez un rayon pour l’enlever.</p><div class="vend">${RAYONS.map((r) => `<button data-a="eteindre" data-id="${r.id}" aria-pressed="${!b.eteints.includes(r.id)}">${photo(r.photo)}<span>${r.nom}</span></button>`).join('')}</div></section>
+  <section class="bloc"><h2>Que vendez-vous ?</h2><p class="doux">Touchez un rayon pour l’enlever ou le remettre.</p><div class="vend">${RAYONS.map((r) => `<button data-a="eteindre" data-id="${r.id}" aria-pressed="${!b.eteints.includes(r.id)}">${photo(r.photo)}<span>${r.nom}</span></button>`).join('')}</div></section>
   <section class="bloc rang"><button class="b" data-a="logo-image">Télécharger le logo</button><button class="b" data-a="envoyer">Envoyer cette démo</button></section>
   <p class="doux petit bloc">Exemple : les personnes, les ventes et les prix sont inventés. Rien ne part d’ici, tout reste dans ce téléphone.</p>
   <button class="lien" data-a="effacer">Tout remettre à zéro</button></div></div>`
@@ -34,15 +33,14 @@ function dessiner() {
   habiller()
   document.title = nomAffiche()
   $('#enseigne').innerHTML = enseigne(nomsDesLieux())
-  $('#logos').innerHTML = LOGOS.map((t, i) => `<button data-a="logo" data-id="${i}" aria-pressed="${b.logo === i}">${logo(i)}<span>${t}</span></button>`).join('')
+  $('#logos').innerHTML = (b.chez ? [...LOGOS, 'Le vôtre'] : LOGOS).map((t, i) => `<button data-a="logo" data-id="${i}" aria-pressed="${b.logo === i}">${logo(i)}<span>${t}</span></button>`).join('')
 }
 Object.assign(GESTES, {
   logo(d) { b.logo = Number(d.id); garderBoutique(); dessiner(); $(`#logos [data-id="${d.id}"]`).focus() },
   couleur(d) { b.couleur = Number(d.id); garderBoutique(); presser('couleur', d.id); dessiner() },
   livre(d) { b.livre = d.id === '1'; garderBoutique(); presser('livre', d.id) },
   'combien-de-lieux'(d) {
-    const seconde = REGLAGES.boutiques[1]
-    b.lieux = d.id === '1' ? b.lieux.slice(0, 1) : [b.lieux[0], b.lieux[1] ?? { ...seconde }]
+    b.lieux = d.id === '1' ? b.lieux.slice(0, 1) : [b.lieux[0], b.lieux[1] ?? { ...modeleDeLieu(1) }]
     garderBoutique(); presser('combien-de-lieux', d.id); dessinerLieux(); dessiner()
   },
   eteindre(d, bouton) {
@@ -78,7 +76,7 @@ document.addEventListener('input', (e) => {
   if (e.target.id === 'nom') b.nom = e.target.value
   else if (cle) {
     const l = b.lieux[Number(lieu)]
-    const modele = REGLAGES.boutiques[Number(lieu)]
+    const modele = modeleDeLieu(Number(lieu))
     const automatique = l.carte === modele.carte || l.carte === [l.adresse, l.nom, 'Bénin'].filter((x) => x && !aCompleter(x)).join(', ')
     l[cle] = e.target.value.trim() || (cle === 'tel' ? '' : modele[cle])
     if (cle !== 'carte' && automatique && (cle === 'nom' || cle === 'adresse')) {

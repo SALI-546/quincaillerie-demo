@@ -1,11 +1,11 @@
 // La copie gardée d'abord, le réseau ensuite : tout s'ouvre sans internet, et toujours avec des fichiers de la même version.
 // VERSION est calculée à partir des fichiers : « npm run version » avant chaque mise en ligne (un test le vérifie).
-const VERSION = 'f9a920e133ef'
+const VERSION = 'a8fab1d6fda0'
 const GARDE = `demo-quincaillerie-v6-${VERSION}`
 const FICHIERS = [
   './', 'accueil.css', 'accueil.js', 'site/', 'site/site.css', 'site/site.js', 'logiciel/', 'logiciel/logiciel.css', 'presentation/', 'presentation/presentation.css', 'presentation/presentation.js',
   'logiciel/logiciel.js', 'logiciel/ajouter.js', 'logiciel/ecrans.js', 'logiciel/etat.js', 'logiciel/exemple.js', 'logiciel/feuilles.js', 'logiciel/gestes.js', 'logiciel/importer.js',
-  'commun/base.css', 'commun/calculs.js', 'commun/catalogue.js', 'commun/choisir.js', 'commun/identite.js', 'commun/liste.js', 'commun/memoire.js', 'commun/outils.js', 'commun/produits.js', 'commun/reglages.js',
+  'commun/base.css', 'commun/calculs.js', 'commun/catalogue.js', 'commun/choisir.js', 'commun/clients.js', 'commun/identite.js', 'commun/liste.js', 'commun/memoire.js', 'commun/outils.js', 'commun/produits.js', 'commun/reglages.js',
   'credits.html', 'manifest.webmanifest', 'icone-192.png', 'icone-512.png', 'photos/liste.json',
   'outils/jspdf.umd.min.js', 'outils/jspdf.plugin.autotable.min.js',
   'polices/Barlow-500.woff2', 'polices/Barlow-600.woff2', 'polices/Barlow-700.woff2', 'polices/BarlowCondensed-600.woff2', 'polices/BarlowCondensed-700.woff2',

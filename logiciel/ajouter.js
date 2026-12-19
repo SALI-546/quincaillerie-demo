@@ -1,7 +1,7 @@
 // Le patron fait vivre sa liste tout seul : un nouveau produit, une taille de plus, une vraie photo.
 import { RAYONS, UNITES } from '../commun/catalogue.js'
 import { $, $$, esc, majuscule, propre, sansAccent } from '../commun/outils.js'
-import { GESTES, annoncer, fermer, ouvrir, photo, rayonsOuverts } from '../commun/identite.js'
+import { GESTES, annoncer, boutique, fermer, ouvrir, photo, rayonsOuverts } from '../commun/identite.js'
 import { articleDe, produitDe, produits } from '../commun/produits.js'
 import { app, peut } from './etat.js'
 import { choisirPhoto } from './ecrans.js'
@@ -43,7 +43,7 @@ Object.assign(GESTES, {
   },
   async 'ajouter-produit-ok'() {
     const nom = majuscule(propre($('#neuf-nom').value))
-    const deja = produits.find((p) => meme(p.nom, nom))
+    const deja = produits.find((p) => !boutique.eteints.includes(p.rayon) && meme(p.nom, nom))
     const id = `plus-${sansAccent(nom).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`
     const erreur = !/[\p{L}\d]/u.test(nom) ? 'Écrivez son nom.' : deja || produitDe(id) ? `« ${nom} » est déjà dans la liste. Cherchez-le pour changer son prix.` : ''
     $('#neuf-erreur').textContent = erreur
