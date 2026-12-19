@@ -1,85 +1,152 @@
-// Aucun prix ici : chaque quincaillerie a les siens, le patron les donnera.
-const RAYONS = [
-  { id: 'visserie', nom: 'Pointes et fixations', mot: 'pointes', photo: 'pointes' },
-  { id: 'outils', nom: 'Outils', mot: 'outils', photo: 'marteau' },
-  { id: 'plomberie', nom: 'Plomberie et sanitaire', mot: 'plomberie', photo: 'robinet' },
-  { id: 'electricite', nom: 'Électricité', mot: 'électricité', photo: 'cable' },
-  { id: 'peinture', nom: 'Peinture', mot: 'peinture', photo: 'peinture' },
-  { id: 'serrurerie', nom: 'Serrures et portes', mot: 'serrures', photo: 'cylindre' },
-  { id: 'toles', nom: 'Tôles et fer', mot: 'tôles', photo: 'tole' },
-  { id: 'ciment', nom: 'Ciment et carrelage', mot: 'ciment', photo: 'ciment' },
-]
+// Du catalogue aux articles : « Fer à béton, 10 mm » est un article, avec son stock et son prix à lui.
+import { CATALOGUE, RAYONS, UNITES } from './catalogue.js'
+import { REGLAGES } from './reglages.js'
+import { ensemble, pluriel, sansAccent } from './outils.js'
 
-const PIECE = ['pièce', 'pièces', 1]
-const METRE = ['mètre', 'mètres', 1]
-const KILO = ['kilo', 'kilos', 1]
-const boite = (n) => ['boîte', 'boîtes', n]
-const rouleauDe = (n) => ['rouleau', 'rouleaux', n]
+const enId = (texte) => sansAccent(texte).replace(/²/g, '2').replace(/[^a-z0-9,]+/g, '-').replace(/^-|-$/g, '')
+export const idArticle = (p, valeurs) => (valeurs.length ? `${p.id}:${valeurs.map(enId).join('/')}` : p.id)
+const pourTaille = (table, valeurs) => {
+  if (table === undefined || table === null) return null
+  if (typeof table !== 'object' || Array.isArray(table)) return table
+  return table[valeurs.find((v) => v in table)] ?? null
+}
+const croiser = (dims) => Object.values(dims).reduce((suites, valeurs) => suites.flatMap((s) => valeurs.map((v) => [...s, v])), [[]])
 
-// identifiant (c'est aussi le nom de la photo), nom, rayon, à quoi ça sert, unités de vente, stock d'exemple, magasin plein, seuil d'alerte
-const PRODUITS = [
-  ['pointes', 'Pointes', 'visserie', 'Pour le bois, la charpente et le coffrage. Toutes les longueurs.', [KILO, ['carton', 'cartons', 25]], 190, 250, 50],
-  ['vis', 'Vis à bois', 'visserie', 'Pour les meubles, les portes et les plafonds.', [PIECE, boite(200)], 1460, 2000, 400],
-  ['boulons', 'Boulons et écrous', 'visserie', 'Pour le fer et les gros assemblages, avec rondelles.', [PIECE, boite(50)], 230, 300, 50],
-  ['chevilles', 'Chevilles', 'visserie', 'Pour fixer dans le mur ou le béton.', [PIECE, ['sachet', 'sachets', 100]], 140, 1000, 200],
-  ['ligature', 'Fil de ligature', 'visserie', 'Pour attacher les fers avant de couler le béton.', [KILO, rouleauDe(25)], 81, 125, 25],
-  ['chaine', 'Chaîne', 'visserie', 'Pour fermer, attacher ou soulever. Coupée à la longueur.', [METRE, rouleauDe(30)], 74, 90, 15],
-  ['collier', 'Colliers de serrage', 'visserie', 'Pour serrer un tuyau sans fuite.', [PIECE, boite(50)], 180, 250, 50],
-  ['corde', 'Corde', 'visserie', 'Pour lever, tendre et attacher.', [METRE, rouleauDe(100)], 260, 400, 80],
+export let produits = []
+export let articles = new Map()
 
-  ['marteau', 'Marteau', 'outils', 'Manche solide, pour le maçon et le menuisier.', [PIECE], 14, 20, 4],
-  ['metre', 'Mètre ruban', 'outils', 'De 3 à 8 mètres.', [PIECE], 22, 30, 6],
-  ['pelle', 'Pelle', 'outils', 'Pour le sable, le gravier et le béton.', [PIECE], 17, 24, 5],
-  ['truelle', 'Truelle de maçon', 'outils', 'Pour poser et lisser.', [PIECE], 3, 24, 5],
-  ['brouette', 'Brouette', 'outils', 'Cuve en acier, roue gonflée.', [PIECE], 6, 8, 2],
-  ['niveau', 'Niveau à bulle', 'outils', 'Pour poser droit.', [PIECE], 9, 12, 3],
-  ['pince', 'Pinces', 'outils', 'Universelle, coupante ou à bec.', [PIECE], 11, 15, 4],
-  ['meuleuse', 'Meuleuse et disques', 'outils', 'Pour couper le fer, le carrelage et le béton.', [PIECE], 5, 8, 2],
-  ['scie', 'Scie à métaux', 'outils', 'Avec ses lames de rechange.', [PIECE], 8, 12, 3],
-  ['tournevis', 'Jeu de tournevis', 'outils', 'Plats et cruciformes.', [PIECE], 13, 20, 4],
-  ['perceuse', 'Perceuse visseuse', 'outils', 'Avec batterie et mèches.', [PIECE], 4, 6, 2],
-  ['gants', 'Gants de travail', 'outils', 'Pour protéger les mains sur le chantier.', [['paire', 'paires', 1]], 34, 60, 12],
+function poserArticle(p, valeurs) {
+  const id = idArticle(p, valeurs)
+  const [detail = null, gros = null] = pourTaille(REGLAGES.prix[p.id], valeurs) ?? []
+  const a = {
+    id, p, valeurs, taille: valeurs.join(', '), vendu: true, detail, gros, exemple: detail !== null || gros !== null,
+    contenance: p.grande ? pourTaille(REGLAGES.contenances[p.id], valeurs) : null, seuil: REGLAGES.seuils[p.id] ?? null,
+  }
+  articles.set(id, a)
+  p.articles.push(a)
+  return a
+}
 
-  ['pvc', 'Tuyaux PVC', 'plomberie', 'Pour l’eau et l’évacuation. Tous les diamètres.', [METRE, ['barre de 4 m', 'barres de 4 m', 4]], 148, 240, 48],
-  ['raccord', 'Coudes et raccords PVC', 'plomberie', 'Coudes, tés, manchons et réductions.', [PIECE], 96, 150, 30],
-  ['robinet', 'Robinet', 'plomberie', 'Pour la cour, le jardin ou le compteur.', [PIECE], 19, 30, 6],
-  ['vanne', 'Vanne à bille', 'plomberie', 'Pour ouvrir et couper l’eau d’un quart de tour.', [PIECE], 10, 16, 4],
-  ['wc', 'WC complet', 'plomberie', 'Cuvette, réservoir et abattant.', [PIECE], 3, 5, 1],
-  ['lavabo', 'Lavabo sur colonne', 'plomberie', 'Avec sa colonne et son vidage.', [PIECE], 4, 6, 2],
-  ['douche', 'Pomme de douche', 'plomberie', 'Avec ou sans flexible.', [PIECE], 16, 24, 5],
-  ['mastic', 'Silicone et mastic', 'plomberie', 'Pour les joints des sanitaires et des fenêtres.', [['tube', 'tubes', 1]], 23, 36, 8],
-  ['teflon', 'Téflon', 'plomberie', 'Pour un filetage qui ne fuit pas.', [PIECE, boite(10)], 72, 100, 20],
-  ['arrosage', 'Tuyau d’arrosage', 'plomberie', 'Coupé au mètre ou en rouleau.', [METRE, rouleauDe(25)], 110, 150, 25],
+// les réglages faits dans le logiciel (prix, contenance, produit enlevé, fichier rempli) passent par-dessus le catalogue
+export function construireProduits(changements = []) {
+  articles = new Map()
+  const { rayons, saufProduits } = REGLAGES.cour
+  produits = CATALOGUE.map((modele) => {
+    const p = { ...modele, articles: [], vendu: !REGLAGES.caches.includes(modele.id), cour: rayons.includes(modele.rayon) && !saufProduits.includes(modele.id) }
+    for (const valeurs of p.dims ? croiser(p.dims) : [[]]) poserArticle(p, valeurs)
+    return p
+  })
+  for (const { type, d } of changements) {
+    if (type === 'produit') Object.assign(produitDe(d.p) ?? {}, d.champs)
+    if (type === 'article') changerArticle(articles.get(d.a), d.champs)
+    if (type === 'import') d.lignes.forEach(appliquerLigne)
+  }
+  produits = produits.map((p) => Object.assign(p, { vendu: p.vendu && p.articles.some((a) => a.vendu) }))
+}
+function changerArticle(a, champs) {
+  if (!a) return
+  Object.assign(a, champs)
+  if ('detail' in champs || 'gros' in champs) a.exemple = false
+  if ('contenance' in champs) a.contenanceSure = true
+}
+function appliquerLigne(l) {
+  let p = produitDe(l.p)
+  if (!p && l.nouveau) {
+    p = { id: l.p, dit: '', photo: RAYONS.find((r) => r.id === l.nouveau.rayon).photo, mots: '', dims: null, preciser: null, articles: [], vendu: true, cour: REGLAGES.cour.rayons.includes(l.nouveau.rayon), ajoute: true, ...l.nouveau }
+    produits.push(p)
+    if (!l.valeurs?.length) poserArticle(p, [])
+  }
+  if (!p) return
+  if ('vendu' in l.champs && l.champs.vendu) p.vendu = true
+  const vises = l.valeurs ? [articles.get(idArticle(p, l.valeurs)) ?? poserArticle(p, l.valeurs)] : p.articles
+  // un produit qu'on précisait à la main et qui reçoit des tailles : la ligne sans taille ne se vend plus
+  if (l.valeurs?.length && !p.dims) { p.articles.filter((a) => !a.valeurs.length).forEach((a) => { a.vendu = false }); Object.assign(p, { dims: { Taille: [] }, preciser: null }) }
+  vises.forEach((a) => changerArticle(a, l.champs))
+}
 
-  ['cable', 'Câble 3 fils', 'electricite', 'Pour les prises et la lumière. 1,5 ou 2,5 mm².', [METRE, rouleauDe(100)], 900, 1200, 200],
-  ['bobine', 'Câble souple noir', 'electricite', 'Pour les rallonges et l’extérieur.', [METRE, rouleauDe(100)], 165, 800, 200],
-  ['interrupteur', 'Interrupteur', 'electricite', 'Simple, double ou va-et-vient.', [PIECE, boite(10)], 54, 80, 20],
-  ['prise', 'Prise télé encastrée', 'electricite', 'Avec sa boîte et ses vis.', [PIECE, boite(10)], 27, 40, 10],
-  ['ampoule', 'Ampoule LED', 'electricite', 'Éclaire fort, consomme peu.', [PIECE, ['carton', 'cartons', 50]], 136, 200, 50],
-  ['disjoncteur', 'Disjoncteurs', 'electricite', 'Pour protéger la maison et les appareils.', [PIECE], 32, 50, 10],
-  ['isolant', 'Ruban isolant', 'electricite', 'Pour protéger un raccord.', [PIECE, ['paquet', 'paquets', 10]], 15, 100, 20],
-  ['multiprise', 'Multiprise', 'electricite', 'Plusieurs appareils sur une seule prise.', [PIECE], 18, 30, 6],
+export const produitDe = (id) => produits.find((p) => p.id === id)
+export const articleDe = (id) => articles.get(id)
+export const rayonDe = (id) => RAYONS.find((r) => r.id === id)
+export const nomArticle = (a) => (a.taille ? `${a.p.nom}, ${a.taille}` : a.p.nom)
+export const articlesVendus = (p) => p.articles.filter((a) => a.vendu)
+export const enVente = (eteints = []) => produits.filter((p) => p.vendu && !eteints.includes(p.rayon))
 
-  ['peinture', 'Peinture', 'peinture', 'À eau ou à huile. Toutes les couleurs.', [['pot', 'pots', 1]], 41, 60, 12],
-  ['pinceau', 'Pinceaux', 'peinture', 'Pour les angles, les portes et les grilles.', [PIECE], 41, 60, 12],
-  ['rouleau', 'Rouleau et bac', 'peinture', 'Pour peindre vite un grand mur.', [PIECE], 5, 30, 6],
-  ['papierverre', 'Papier de verre', 'peinture', 'Gros grain ou grain fin.', [['feuille', 'feuilles', 1], ['paquet', 'paquets', 50]], 310, 400, 100],
+const uniteDe = (nom) => UNITES[nom] ?? [nom, /[sx]$/.test(nom) ? nom : `${nom}s`]
+export function unitesDe(a) {
+  const [petit, petits] = uniteDe(a.p.petite)
+  const liste = [{ nom: petit, pluriel: petits, facteur: 1 }]
+  if (a.p.grande && a.contenance) {
+    const [grand, grands] = uniteDe(a.p.grande)
+    liste.push({ nom: grand, pluriel: grands, facteur: a.contenance })
+  }
+  return liste
+}
+const auOuALa = (nom) => `${uniteDe(nom)[2] === 'f' ? 'à la' : 'au'} ${nom}`
+export const venduPar = (p) => [p.petite, p.grande].filter(Boolean).map(auOuALa).join(' ou ')
+export const leLa = (u) => auOuALa(u.nom)
+export const combienEnClair = (l) => { const u = unitesDe(articleDe(l.a))[l.u] ?? unitesDe(articleDe(l.a))[0]; return pluriel(l.q, u.nom, u.pluriel) }
+export const enBase = (l) => ensemble((unitesDe(articleDe(l.a))[l.u]?.facteur ?? 1) * l.q)
+export const nomLigne = (l) => `${nomArticle(articleDe(l.a))}${l.note ? `, ${l.note}` : ''}`
 
-  ['cadenas', 'Cadenas', 'serrurerie', 'Plusieurs tailles, deux ou trois clés.', [PIECE], 26, 36, 8],
-  ['cylindre', 'Cylindre et clés', 'serrurerie', 'Pour changer la serrure sans changer la porte.', [PIECE], 13, 20, 4],
-  ['poignee', 'Poignée de porte', 'serrurerie', 'Avec plaque et vis.', [PIECE], 16, 24, 5],
-  ['charniere', 'Charnières', 'serrurerie', 'Pour portes, fenêtres et placards.', [PIECE], 62, 80, 16],
+// « 3 cartons et 6 kilos »
+export function enMots(a, quantite) {
+  const [petite, grande] = unitesDe(a)
+  if (quantite < 0) return `${enMots(a, -quantite)} de moins que zéro`
+  if (quantite === 0) return 'plus rien'
+  if (!grande || quantite < grande.facteur) return pluriel(quantite, petite.nom, petite.pluriel)
+  const entiers = Math.floor(ensemble(quantite / grande.facteur))
+  const bout = ensemble(quantite - entiers * grande.facteur)
+  return pluriel(entiers, grande.nom, grande.pluriel) + (bout ? ` et ${pluriel(bout, petite.nom, petite.pluriel)}` : '')
+}
 
-  ['tole', 'Tôle ondulée', 'toles', 'Pour le toit et la clôture.', [['feuille', 'feuilles', 1]], 140, 200, 40],
-  ['fer', 'Fer à béton', 'toles', 'Du 6 au 16. Vendu à la barre.', [['barre', 'barres', 1]], 48, 300, 60],
-  ['grillage', 'Grillage', 'toles', 'Pour la clôture et l’élevage.', [METRE, rouleauDe(25)], 85, 125, 25],
+// le prix d'une unité : le revendeur a le prix de gros, même quand il prend au détail
+export function prixDe(a, u, genre = 'normal') {
+  const gros = genre === 'revendeur' || REGLAGES.grosPour === 'tous'
+  if (u === 1) return gros && a.gros !== null ? a.gros : a.detail === null ? null : Math.round(a.detail * a.contenance)
+  if (genre === 'revendeur' && a.gros !== null && a.contenance) return Math.ceil(a.gros / a.contenance / 5) * 5
+  return a.detail
+}
 
-  ['ciment', 'Ciment', 'ciment', 'Sac de 50 kg.', [['sac', 'sacs', 1], ['tonne', 'tonnes', 20]], 260, 400, 80],
-  ['agglo', 'Agglos', 'ciment', 'Pour les murs. Creux ou pleins.', [PIECE], 620, 1000, 200],
-  ['carrelage', 'Carrelage', 'ciment', 'Sol et mur. Vendu au carton.', [['carton', 'cartons', 1]], 74, 120, 24],
-].map(([id, nom, rayon, dit, unites, stock, plein, seuil]) => ({ id, nom, rayon, dit, unites: unites.map(([n, pluriel, facteur]) => ({ nom: n, pluriel, facteur })), stock, plein, seuil }))
-
-const produit = (id) => PRODUITS.find((p) => p.id === id)
-const FEMININ = /^(pièce|boîte|barre|paire|feuille|tonne)/
-const leLa = (u) => `${FEMININ.test(u.nom) ? 'à la' : 'au'} ${u.nom}`
-const venduPar = (p) => p.unites.map(leLa).join(' ou ')
+/* ---------- chercher comme on parle : « fer de 10 », « tole 3m verte », « clou 8 » ---------- */
+const VIDES = new Set('a au aux d de des du en et je l la le les pour prix qu que un une veux voudrais avez vous mm cm m metre metres combien coute est ce'.split(' '))
+const racine = (mot) => (mot.length > 3 ? mot.replace(/[sx]$/, '') : mot)
+const enMorceaux = (texte) => sansAccent(texte).replace(/²/g, '').split(/[^a-z0-9,.]+/).map((m) => m.replace(/^[,.]+|[,.]+$/g, '')).filter(Boolean)
+const enNombre = (mot) => { const n = /^(\d+(?:[.,]\d+)?)(?:mm|cm|m)?$/.exec(mot); return n ? Number(n[1].replace(',', '.')) : null }
+export const motsDe = (texte) => enMorceaux(texte).filter((m) => enNombre(m) === null && !VIDES.has(m)).map(racine)
+function unePresque(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false
+  let i = 0
+  while (i < a.length && a[i] === b[i]) i += 1
+  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i)
+}
+function noter(p, demandes, nombres, large) {
+  const nom = motsDe(p.nom)
+  const autres = motsDe(p.mots)
+  const reste = [...motsDe(p.dit), ...motsDe(rayonDe(p.rayon)?.nom ?? '')]
+  const valeurs = p.dims ? [...new Set(articlesVendus(p).flatMap((a) => a.valeurs))] : []
+  const choisies = []
+  let score = 0
+  for (const w of demandes) {
+    const couleur = valeurs.find((v) => motsDe(v).some((m) => m.startsWith(w) || w.startsWith(m)))
+    const points = nom[0] === w ? 20 : nom.includes(w) ? 12 : autres.includes(w) ? 9 : nom.some((m) => m.startsWith(w)) ? 8 : couleur ? 7 : autres.some((m) => m.startsWith(w)) ? 5 : reste.some((m) => m.startsWith(w)) ? 2
+      : large && w.length > 3 && [...nom, ...autres].some((m) => unePresque(m, w)) ? 4 : 0
+    if (!points) return null
+    if (couleur && points === 7) choisies.push(couleur)
+    score += points
+  }
+  for (const n of nombres) {
+    const valeur = valeurs.find((v) => enMorceaux(v).some((m) => enNombre(m) === n))
+    if (valeur) { choisies.push(valeur); score += 15 } else if (!demandes.length) return null
+  }
+  return { p, choisies, score }
+}
+export function chercher(liste, texte) {
+  const demandes = motsDe(texte)
+  const nombres = enMorceaux(texte).map(enNombre).filter((n) => n !== null)
+  if (!demandes.length && !nombres.length) return liste.map((p) => ({ p, choisies: [], score: 0 }))
+  const essai = (large) => liste.map((p) => noter(p, demandes, nombres, large)).filter(Boolean).sort((x, y) => y.score - x.score)
+  const exacts = essai(false)
+  return exacts.length ? exacts : essai(true)
+}
+export const motDemande = (texte, listeDeMots) => motsDe(texte).find((w) => listeDeMots.some((m) => racine(sansAccent(m)) === w))
+construireProduits()

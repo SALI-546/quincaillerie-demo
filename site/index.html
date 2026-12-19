@@ -6,19 +6,18 @@
     <title>Votre quincaillerie</title>
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#14242b" />
+    <link rel="manifest" href="../manifest.webmanifest" />
     <link rel="icon" href="../icone-192.png" />
-    <link rel="stylesheet" href="../commun/base.css?v=5" />
-    <link rel="stylesheet" href="site.css?v=5" />
+    <link rel="stylesheet" href="../commun/base.css" />
+    <link rel="stylesheet" href="site.css" />
   </head>
   <body>
     <header class="haut" id="haut"></header>
-    <main id="vue"></main>
+    <main id="vue" tabindex="-1"></main>
     <footer id="pied"></footer>
-    <div id="barre"></div>
+    <nav class="onglets" id="onglets" aria-label="Le site"></nav>
     <dialog id="feuille" aria-labelledby="feuille-titre"></dialog>
     <p id="annonce" role="status" aria-live="polite"></p>
-    <script src="../commun/produits.js?v=5"></script>
-    <script src="../commun/identite.js?v=5"></script>
-    <script src="site.js?v=5"></script>
+    <script type="module" src="site.js"></script>
   </body>
 </html>

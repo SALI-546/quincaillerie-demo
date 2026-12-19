@@ -1,0 +1,34 @@
+main { max-width: 70rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+.nom-geant { width: 100%; min-height: 4rem; margin: 0.875rem 0 1rem; padding: 0.25rem 0.875rem; border: 3px solid var(--encre); border-radius: var(--rayon); background: var(--surface); font: 700 1.625rem/1.1 var(--titre); }
+.logos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.625rem; }
+.logos button { min-height: 8rem; display: grid; place-items: center; gap: 0.375rem; border: 2px solid var(--trait); background: var(--surface); border-radius: var(--rayon); padding: 0.625rem 0.25rem; font-weight: 600; }
+.logos button[aria-pressed='true'] { border: 3px solid var(--encre); }
+.logos svg { width: 100%; max-width: 5rem; height: auto; }
+.couleurs { display: flex; flex-wrap: wrap; gap: 0.625rem; margin-top: 0.75rem; }
+.couleurs button { width: 3rem; height: 3rem; border-radius: var(--rayon); border: 2px solid var(--surface); box-shadow: 0 0 0 2px var(--trait); background: var(--c); }
+.couleurs button[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--encre); }
+.portes { display: grid; gap: 0.875rem; }
+.porte { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; min-height: 11rem; padding: 1.125rem; border-radius: var(--rayon); text-decoration: none; color: #fff; background: var(--encre); isolation: isolate; }
+.porte img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.porte::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(20 36 43 / 0.25), rgb(20 36 43 / 0.92)); }
+.porte b { font: 700 2rem/1 var(--titre); display: flex; align-items: center; gap: 0.625rem; }
+.porte.basse { min-height: 0; }
+.porte.basse::before { display: none; }
+.porte span { font-weight: 600; margin-top: 0.375rem; }
+.vend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.625rem; }
+.vend button { min-width: 0; overflow-wrap: anywhere; display: flex; align-items: center; gap: 0.625rem; min-height: 4rem; padding: 0.375rem 0.625rem 0.375rem 0.375rem; border: 2px solid var(--trait); border-radius: var(--rayon); background: var(--surface); text-align: left; font-weight: 600; line-height: 1.15; color: var(--encre-2); }
+.vend img { width: 3rem; height: 3rem; border-radius: 0.25rem; object-fit: cover; flex: none; filter: grayscale(1) opacity(0.5); }
+.vend button[aria-pressed='true'] { border-color: var(--encre); color: var(--encre); }
+.vend button[aria-pressed='true'] img { filter: none; }
+.lieu { background: var(--surface); border-radius: var(--rayon); padding: 1rem; display: grid; gap: 0.75rem; border-top: 0.5rem solid var(--marque); }
+.lieux { display: grid; gap: 0.875rem; margin-top: 0.875rem; }
+.bloc > .doux { margin-bottom: 0.75rem; }
+@media (min-width: 64rem) {
+  main { padding-top: 2.5rem; }
+  h1 { font-size: 3rem; }
+  .tout { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+  .tout > div:last-child > .bloc:first-child { margin-top: 0; }
+  .porte { min-height: 14rem; }
+  .portes { grid-template-columns: 1fr 1fr; }
+  .porte.basse { grid-column: 1 / -1; min-height: 0; }
+}

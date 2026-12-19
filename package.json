@@ -1,0 +1,20 @@
+{
+  "name": "quincaillerie-demo",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "ouvrir": "node essais/serveur.mjs",
+    "lint": "eslint .",
+    "version": "node essais/version.mjs",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.64.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.0"
+  }
+}

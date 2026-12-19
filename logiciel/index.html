@@ -6,20 +6,19 @@
     <title>Le logiciel</title>
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#14242b" />
+    <link rel="manifest" href="../manifest.webmanifest" />
     <link rel="icon" href="../icone-192.png" />
-    <link rel="stylesheet" href="../commun/base.css?v=5" />
-    <link rel="stylesheet" href="logiciel.css?v=5" />
+    <link rel="stylesheet" href="../commun/base.css" />
+    <link rel="stylesheet" href="logiciel.css" />
   </head>
   <body>
     <header id="menu"></header>
+    <div id="etat-reseau"></div>
     <main id="vue" tabindex="-1"></main>
     <div id="barre"></div>
     <dialog id="feuille" aria-labelledby="feuille-titre"></dialog>
     <p id="annonce" role="status" aria-live="polite"></p>
-    <script src="../commun/produits.js?v=5"></script>
-    <script src="../commun/identite.js?v=5"></script>
-    <script src="exemple.js?v=5"></script>
-    <script src="feuilles.js?v=5"></script>
-    <script src="logiciel.js?v=5"></script>
+    <section id="ticket" aria-hidden="true"></section>
+    <script type="module" src="logiciel.js"></script>
   </body>
 </html>

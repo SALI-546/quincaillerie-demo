@@ -1,49 +1,63 @@
-'use strict'
 // Le pitch : une question de la boutique par page, et la réponse montrée avec les vrais morceaux du logiciel.
+import { $, $$, esc } from '../commun/outils.js'
+import { boutique, enseigne, habiller, icone, lierPonctuation, nomAffiche, nomsDesLieux, photo } from '../commun/identite.js'
+import { articleDe, produitDe } from '../commun/produits.js'
+
+const deux = boutique.lieux.length > 1
+const [ici, la] = boutique.lieux.map((b) => esc(b.nom))
 const ruban = (q, avant = 0, bas = false) => `<span class="ruban ${bas ? 'bas' : ''}">${avant ? `<b style="--l:${avant}%"></b>` : ''}<i style="--l:${avant || q}%" data-vers="${q}"></i></span>`
 const rond = (role, lettre) => `<span class="avatar role-${role}">${lettre}</span>`
 const etape = (titre, nom, t) => `<li class="fait"><i>${icone('coche')}</i><b>${titre}</b><span>${nom}<br>${t}</span></li>`
-const page = (question, probleme, solution, image, avec = 'Avec le logiciel') =>
-  `<section><div><h2>${question}</h2><p class="probleme">${probleme}</p><div class="solution"><b>${avec}</b><p>${solution}</p></div></div><div class="image" aria-hidden="true">${image}</div></section>`
+const image = (a) => photo((articleDe(a)?.p ?? produitDe(a)).photo)
+const page = (question, probleme, solution, montre, avec = 'Avec le logiciel') =>
+  `<section><div><h2>${question}</h2><p class="probleme">${probleme}</p><div class="solution"><b>${avec}</b><p>${solution}</p></div></div><div class="image" aria-hidden="true"><span class="exemple">Exemple</span>${montre}</div></section>`
+const reste = (a, nom, moins, q, avant, total, bas = false) => `<li><div class="ligne">${image(a)}<span><span class="deux-bouts"><b>${nom}</b><em>${moins} en moins</em></span>${ruban(q, avant, bas)}<small>${total}</small></span></div></li>`
 
 habiller()
 document.title = `${nomAffiche()}, la présentation`
 $('#vue').innerHTML = [
-  `<section class="ouverture"><div class="enseigne">${logo(undefined, boutique.logo === 0)}<div><strong style="--t:${tailleNom(nomAffiche(), 2.75, 1.375)}">${esc(lier(nomAffiche()))}</strong><em>${esc(lieu())}</em></div></div><div><h1>Savoir ce qui sort, ce qui entre, et où est l’argent.</h1><p>Un site pour vos clients. Un logiciel pour vous et votre équipe.</p><p class="petit">Les noms et les montants qui suivent sont des exemples.</p></div></section>`,
+  `<section class="ouverture"><div>${enseigne(nomsDesLieux())}</div><div><h1>Savoir ce qui sort, ce qui entre, et où est l’argent.</h1><p>Un site pour vos clients. Un logiciel pour vous et votre équipe${deux ? ', dans les deux boutiques' : ''}.</p><p class="petit">Les noms et les montants qui suivent sont des exemples.</p></div></section>`,
 
   page('Quand il manque quelque chose, qui sait où ça s’est arrêté ?',
-    'Un client passe par le vendeur, la caisse et le magasin. Avec quinze personnes, chacun dit : « ce n’est pas moi ».',
-    'Chaque vente garde trois noms et trois heures. Personne ne peut les effacer.',
-    `<article class="bon"><header><h3>Villa de M. Bani</h3><span class="doux petit">Bon 1050</span></header><ul class="marchandise"><li>${photo('peinture')}<span><b>Peinture</b><small>6 pots</small></span></li><li>${photo('pinceau')}<span><b>Pinceaux</b><small>4 pièces</small></span></li></ul><ol class="trajet">${etape('Écrit', 'Prisca', '10 h 12')}${etape('Payé', 'Clarisse', '10 h 17')}${etape('Donné', 'Yacoubou', '10 h 22')}</ol></article>`),
+    'Un client passe par le vendeur, la caisse, le magasin ou la cour, puis le tricycle. Et chacun dit : « ce n’est pas moi ».',
+    'Chaque vente garde les noms et les heures, du vendeur jusqu’au livreur. Personne ne peut les effacer.',
+    `<article class="bon"><header><h3>Aliou, charpentier</h3><span class="doux petit">Vente A-12</span></header><ul class="marchandise"><li>${image('tole-ondulee')}<span><b>Tôle ondulée, 3 m</b><small>2 paquets</small></span></li><li>${image('pointes-tole')}<span><b>Pointes à tôle</b><small>3 kilos</small></span></li></ul><ol class="trajet" style="--n:4">${etape('Écrit', 'Bio', '10 h 12')}${etape('Payé', 'Clarisse', '10 h 17')}${etape('Donné', 'Paul', '10 h 22')}${etape('Livré', 'Kader', '11 h 05')}</ol></article>`),
 
-  page('Là, maintenant, combien d’argent <span class="uni">y a-t-il</span> dans la boutique ?',
+  page('Et quand il n’y a plus internet ?',
+    'Le réseau coupe, le courant aussi. Si le logiciel s’arrête, tout le monde reprend le cahier, et le cahier se perd.',
+    'On continue à vendre. Les ventes et les paiements restent dans le téléphone. Dès que le réseau revient, tout part tout seul, une seule fois.',
+    `<div class="coupure">${icone('coupure')}<p><b>Pas d’internet : 3 ventes à envoyer</b><span>Continuez à travailler. Tout est gardé ici et partira tout seul.</span></p></div><ul class="baisses">${[['A-13', 'Salami, maçon'], ['A-14', 'Client de passage'], ['A-15', 'École Les Étoiles']].map(([n, nom]) => `<li><div class="ligne garde"><b class="chiffre">${n}</b><span><b>${nom}</b><small>Gardé dans ce téléphone</small></span></div></li>`).join('')}</ul>`),
+
+  page(`Là, maintenant, combien d’argent <span class="uni">y a-t-il</span> ${deux ? 'dans chaque boutique' : 'dans la boutique'} ?`,
     'On le sait le soir, en comptant. Et toute la journée, l’argent reste sur place.',
-    'Vous voyez la caisse depuis votre téléphone. Il vous prévient quand il y en a trop. Et quand on dit « j’ai remis l’argent », c’est vous qui confirmez.',
-    `<div class="trop">${icone('alerte')}<div><b>Il y a trop d’argent dans la boutique</b><p>321 500 F dans la caisse. Vous avez dit : pas plus de 300 000 F.</p></div></div><div class="confirmer">${rond('caisse', 'C')}<p><b>Clarisse dit avoir remis 60 000 F au patron</b></p><span class="b or">Oui, c’est reçu</span></div>`),
+    `Vous voyez ${deux ? 'les deux caisses' : 'la caisse'} depuis votre téléphone. Il vous prévient quand il y en a trop. Et quand on dit « j’ai remis l’argent », c’est vous qui confirmez.`,
+    `<div class="trop">${icone('alerte')}<div><b>Il y a trop d’argent${deux ? ` à : ${ici}` : ''}</b><p>121 500 F dans la caisse. Vous avez dit : pas plus de 100 000 F.</p></div></div>${deux ? `<div class="ligne caisse-la">${icone('argent')}<span><b>${la}</b><small>48 000 F dans la caisse</small></span></div>` : ''}<div class="confirmer">${rond('caisse', 'C')}<p><b>Clarisse dit avoir remis 60 000 F au patron</b></p><span class="b or">Oui, c’est reçu</span></div>`),
 
-  page('Combien il en reste, sans aller au magasin ?',
+  page(`Combien il en reste${deux ? `, ici, là-bas et dans la cour` : ', sans aller au magasin'} ?`,
     'Souvent on découvre que c’est fini quand le client est déjà devant nous. Il part acheter ailleurs.',
-    'Dès qu’on donne la marchandise, le stock baisse tout seul. Vous touchez un produit et vous voyez qui l’a donné, et quand.',
-    `<ul class="baisses">${[['cable', 'Câble 3 fils', '2 rouleaux', '9 rouleaux', 75, 92], ['tole', 'Tôle ondulée', '12 feuilles', '140 feuilles', 70, 78], ['fer', 'Fer à béton', '15 barres', '48 barres', 16, 26, true]].map(([id, nom, moins, reste, q, avant, bas]) => `<li><div class="ligne">${photo(id)}<span><span class="deux-bouts"><b>${nom}</b><em>${moins} en moins</em></span>${ruban(q, avant, bas)}<small>Il reste ${reste}</small></span></div></li>`).join('')}</ul>`),
+    'Dès qu’on donne la marchandise, le stock baisse tout seul. Il est écrit comme on parle : en paquets et en feuilles, en cartons et en kilos.',
+    `<ul class="baisses">${reste('tole-ondulee', 'Tôle ondulée, 3 m', '2 paquets', 70, 82, 'Il reste 11 paquets et 4 feuilles')}${reste('pointes', 'Pointes de 8', '6 kilos', 64, 70, 'Il reste 5 cartons et 18 kilos')}${reste('fer-a-beton', 'Fer de 14', '6 barres', 12, 22, 'Il reste 12 barres', true)}</ul>`),
 
   page('Que faut-il commander, et à qui ?',
     'On commande de mémoire. On oublie un produit qui part vite, ou on achète encore ce qu’on a déjà.',
     'La commande est déjà prête : ce qui est presque fini, avec la quantité. Vous corrigez, elle part au fournisseur sur WhatsApp. À l’arrivée, on compte, et il dit ce qui manque.',
-    `<div class="message"><b>Commande 33</b><ul><li>Chevilles : 9 sachets</li><li>Truelle de maçon : 21 pièces</li><li>Rouleau et bac : 25 pièces</li></ul><p>Vous avez tout ? Dites-nous le prix et le jour de livraison. Merci.</p></div><div class="recue"><b>À l’arrivée</b><p class="bien">${icone('coche')}Chevilles, 9 sachets</p><p class="bien">${icone('coche')}Truelle de maçon, 21 pièces</p><p class="manque">Rouleau et bac : il en manque 3</p></div>`),
+    '<div class="message"><b>Commande CA-3</b><ul><li>Fer à béton, 14 mm : 4 bottes</li><li>Tôle ondulée, 3 m : 5 paquets</li><li>Pointes de 8 : 6 cartons</li></ul><p>Vous avez tout ? Dites-nous le prix et le jour de livraison. Merci.</p></div>' +
+    `<div class="recue"><b>À l’arrivée</b><p class="bien">${icone('coche')}Fer à béton, 4 bottes</p><p class="bien">${icone('coche')}Tôle ondulée, 5 paquets</p><p class="manque">Pointes de 8 : il manque 1 carton</p></div>`),
 
   page('Qui vous doit de l’argent, et depuis quand ?',
     'Le cahier se remplit, les pages se tournent, et on n’ose plus demander.',
     'Chaque crédit garde le nom du client, la date, et qui a donné le crédit. Un bouton prépare le message WhatsApp pour lui demander de payer.',
-    `<article class="bon"><header><h3>Entreprise Alafia</h3><b class="chiffre manque">190 000 F</b></header><p class="doux">Il y a 33 jours<br>Crédit donné par Issa<br>Déjà payé : 120 000 F</p><div class="rang"><span class="b">Lui écrire</span><span class="b or">Il a payé</span></div></article>`),
+    '<article class="bon"><header><h3>Rachidi, ferrailleur</h3><b class="chiffre manque">190 000 F</b></header><p class="doux">Il y a 33 jours<br>Crédit donné par Issa<br>Déjà payé : 120 000 F</p><div class="rang"><span class="b">Lui écrire</span><span class="b or">Il a payé</span></div></article>'),
 
-  page('Un client cherche du ciment à Parakou. <span class="uni">Est-ce</span> qu’il vous trouve ?',
-    'D’autres boutiques montrent déjà leurs produits sur Internet. Celui qui ne vous connaît pas va chez elles.',
-    'Votre site montre vos produits avec photos. Le client fait sa liste et vous demande le prix. Sa liste arrive directement à la caisse.',
-    `<div class="rayons-vus">${rayonsOuverts().slice(0, 4).map((r) => `<div>${photo(r.photo)}<b>${r.nom}</b></div>`).join('')}</div>`, 'Avec votre site'),
+  page('Un client veut faire son toit. <span class="uni">Est-ce</span> qu’il vous trouve ?',
+    'Il ne sait pas combien de tôles il faut. Celui qui l’aide à compter gagne le client.',
+    `Votre site compte pour lui : le toit, la chambre, la clôture. Il fait sa liste et demande le prix ${deux ? 'à la boutique qu’il choisit' : 'sur WhatsApp'}. Sa liste arrive aussi dans le logiciel.`,
+    `<div class="lignes-vues"><b class="titre-vu">Mon toit : 8 m sur 6 m</b><ul class="marchandise"><li>${image('tole-ondulee')}<span><b>Tôle ondulée, 3 m</b><small>à peu près 40 feuilles</small></span></li><li>${image('faitiere')}<span><b>Faîtière</b><small>à peu près 5 pièces</small></span></li><li>${image('pointes-tole')}<span><b>Pointes à tôle</b><small>à peu près 4 kilos</small></span></li></ul><span class="b or large">Demander le prix</span></div>`, 'Avec votre site'),
 
-  `<section class="fin"><div><h2>Pour commencer, il nous faut quatre choses</h2><ol class="besoins"><li><b>La liste de vos produits</b>Vos cahiers suffisent, même en photo.</li><li><b>Vos prix</b>Vous décidez qui les voit.</li><li><b>Votre logo</b>Si vous n’en avez pas, choisissez-en un ici.</li><li><b>Qui fait quoi dans l’équipe</b>Chacun aura son compte et son code.</li></ol><p class="doux">On peut commencer par un seul rayon, et ajouter les autres ensuite. Il y a une condition : que chacun note ce qu’il fait, au moment où il le fait.</p><div class="rang"><a class="b or" href="../logiciel/">Essayer le logiciel</a><a class="b" href="../site/">Voir le site</a></div></div></section>`,
+  `<section class="fin"><div><h2>Pour commencer, il nous faut quatre choses</h2><ol class="besoins"><li><b>La liste de vos produits</b>Elle est déjà préparée : vous dites oui ou non.</li><li><b>Vos prix</b>Au détail, en gros, et qui les voit.</li><li><b>Votre logo</b>Si vous n’en avez pas, choisissez-en un ici.</li><li><b>Qui fait quoi dans l’équipe</b>Chacun aura son compte et son code.</li></ol><p class="doux">On peut commencer par le fer et les tôles, et ajouter les autres rayons ensuite. Il y a une condition : que chacun note ce qu’il fait, au moment où il le fait.</p><div class="rang"><a class="b or" href="../logiciel/">Essayer le logiciel</a><a class="b" href="../site/">Voir le site</a></div></div></section>`,
 ].join('').replaceAll(' loading="lazy"', '')
 
+lierPonctuation($('#vue'))
 const pages = $$('#vue > section')
 let courante = 0
 // une seule page à la fois : rien ne glisse de travers sous le doigt
